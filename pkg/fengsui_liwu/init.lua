@@ -39,6 +39,7 @@ local weijie = General:new(extension, "fengsui_heg__weijie", "jin", 3)
 weijie:addSkills { "fengsui_heg__shenyu", "fengsui_heg__siji" }
 
 weijie:addCompanions("fengsui_heg__wangqian")
+weijie:addCompanions("heg__weiguan")
 
 
 Fk:loadTranslationTable{
