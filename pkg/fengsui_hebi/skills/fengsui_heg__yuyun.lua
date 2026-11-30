@@ -66,9 +66,9 @@ Fk:loadTranslationTable {
   ["fengsui_yuyun_remove"] = "移除副将",
   ["fengsui_yuyun_change"] = "变更副将",
   ["$fengsui_heg__yuyun1"] = "野心家们，到了清算的时刻了，快做出选择吧！哈哈哈哈......",
-  ["$fengsui_heg__yuyun2"] = "父执晋柄，不能全其家；女承王门，终难释此愠。",
+  ["$fengsui_heg__yuyun2"] = "以为杀了我就能了结？这滔天之恨，才刚刚开始！",
   ["$fengsui_heg__yuyun3"] = "吾虽今日身死，定要让此怨永远萦绕汝心！",
-  ["$fengsui_heg__yuyun4"] = "母氏尚在永年，女魂先归泉下；此生未奉晨昏，唯余长恨。",
+  ["$fengsui_heg__yuyun4"] = "满朝藏头露尾的野心家，今日便随我共坠无间！",
 }
 
 return yuyun
