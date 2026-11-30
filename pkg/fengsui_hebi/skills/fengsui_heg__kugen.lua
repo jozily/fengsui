@@ -29,7 +29,7 @@ Fk:loadTranslationTable {
   ["$fengsui_heg__kugen1"] = "根脉早已烂透，换再多枝叶，也不过是拿命去填！",
   ["$fengsui_heg__kugen2"] = "既贪这眼前虚利，便先剜下自己的心头血来吧！",
   ["$fengsui_heg__kugen3"] = "堕落吧，在这无边的地狱中！",
-  ["$fengsui_heg__kugen4"] = "饮鸩止渴之徒！且看你还能呕出几口心血！",
+  ["$fengsui_heg__kugen4"] = "饮鸩止渴之徒！且看你还能呕出多少心血！",
 }
 
 return kugen
