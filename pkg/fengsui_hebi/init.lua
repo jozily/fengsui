@@ -1359,7 +1359,7 @@ Fk:loadTranslationTable{
   ["designer:fengsui_heg__jiabao"] = "公冶长风",
   ["illustrator:fengsui_heg__jiabao"] = "官方",
   ["cv:fengsui_heg__jiabao"] = "暂无",
-  ["~fengsui_heg__jiabao"] = "母氏未归，女身先绝；泉下相逢，愿不复问人间荣辱……",
+  ["~fengsui_heg__jiabao"] = "母氏未归，女身先绝......",
   ["fengsui_heg__gaofan"] = "告返",
   [":fengsui_heg__gaofan"] = "当你或其他同势力角色需要响应彼此的一张牌时，你可令其视为响应之，然后被响应方变更副将或对响应方造成1点伤害。",
   ["fengsui_heg__gaofan_response&"] = "告返",
