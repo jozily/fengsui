@@ -6,51 +6,45 @@ local function damageCard(card)
 end
 local function damageIds(player)
   return table.filter(player:getCardIds("h"), function(id)
-    local card = Fk:getCardById(id)
-    return damageCard(card)
+    return damageCard(Fk:getCardById(id))
   end)
 end
 
--- prohibit/maxcards/targetmod 这类状态技注册在房间级 status_skills 上：
--- 本局只要有人获得衅刃，引擎就会对场上每个角色都调用这些回调，
--- 而不是只对技能持有者调用。必须在回调里自己判定归属，否则会变成
--- 全场共享衅刃（其它角色也用不了红色伤害牌、伤害牌不计手牌上限、
--- 黑色伤害牌无视距离）。
+-- 状态技注册在房间级 status_skills 上，引擎会对每个角色调用回调，
+-- 必须自己判定归属，否则会变成全场共享衅刃。
 local function hasXinren(player)
   return player ~= nil and player:hasSkill(s.name)
 end
 
-s:addEffect("prohibit", {
-  prohibit_use = function(self, player, card)
-    return hasXinren(player) and damageCard(card) and card.color == Card.Red
-  end,
-})
-
+-- 新描述：伤害类卡牌普通阶段可正常使用，不再有红色禁用的限制，
+-- 只是不计入手牌上限。故移除原 prohibit_use 效果。
 s:addEffect("maxcards", {
   exclude_from = function(self, player, card)
     return hasXinren(player) and damageCard(card)
   end,
 })
 
+-- 新描述：伤害类卡牌无距离限制（不再只限黑色）。
 s:addEffect("targetmod", {
-  -- 不设 global = true：全局状态技在包加载时就对整个房间生效，
-  -- 与是否有人选到赵娥无关，反而会把效果漏给全场。
   bypass_distances = function(self, player, skill, card)
-    return hasXinren(player) and damageCard(card) and card.color == Card.Black
+    return hasXinren(player) and damageCard(card)
   end,
 })
 
-local function canTriggerAfterDetermined(self, _, target, player)
+-- 衅刃改为“确定势力且已有誓者后”触发：
+-- 魇誓的誓本局首次造成/受到伤害后才结，晚于明置，
+-- 故只在 GeneralRevealed 上判定会错过。这里监听 Damage/Damaged 结算后，
+-- 一旦有誓者且势力已定即爆发；换将时也保留一次机会。
+local function canTriggerAfterOath(self, _, target, player)
   local targetId = tonumber(player:getMark("fengsui_heg__yanshi_target"))
   return target == player and player:hasSkill(s.name) and
     player:getMark(s.name .. "_used") == 0 and player.kingdom ~= "unknown" and
     targetId ~= nil and targetId ~= player.id
 end
 
-local function useAgainstYanshiTarget(self, _, target, player)
+local function useAgainstOath(self, _, target, player)
   local room = player.room
-  -- 该效果由明置/确定势力事件直接触发，不经过 SkillEffect；手动补齐
-  -- 限定技的发动记录与大招特效。
+  -- 由伤害事件直接触发，不经过 SkillEffect，手动补齐限定技记录与大招特效。
   player:addSkillUseHistory(s.name, 1)
   room:notifySkillInvoked(player, s.name)
   room:setPlayerMark(player, s.name .. "_used", 1)
@@ -61,8 +55,6 @@ local function useAgainstYanshiTarget(self, _, target, player)
     for _, id in ipairs(damageIds(player)) do
       if player:isAlive() and room:getCardArea(id) == Card.PlayerHand then
         local card = Fk:getCardById(id)
-        -- 这是衅刃的强制结算，不能再被“红色伤害牌不可使用”这一
-        -- 常规限制拦截；火攻也在这里按伤害牌处理。
         room:useCard{
           from = player, tos = { victim }, card = card,
           extraUse = true, bypass_times = true, bypass_distances = true,
@@ -73,21 +65,32 @@ local function useAgainstYanshiTarget(self, _, target, player)
   local place = H.inGeneralSkills(player, s.name)
   if place then
     H.removeGeneral(player, place == "d", s.name)
-    -- 衅刃结算完毕、赵娥武将牌移除之后再清掉魇誓配对。
-    -- 统一清理表会在移除过程中再清一次，重复清 0 无副作用。
     room:setPlayerMark(player, "fengsui_heg__yanshi_target", 0)
     if victim then room:setPlayerMark(victim, "@fengsui_heg__yanshi_target", 0) end
   end
 end
 
-s:addEffect(fk.GeneralRevealed, {
-  can_trigger = canTriggerAfterDetermined,
-  on_use = useAgainstYanshiTarget,
+-- 结誓发生在 fk.Damage/fk.Damaged 的 on_use，衅刃的 trigger 在同一事件
+-- 的稍后阶段判定，此时 TARGET 已写入，能立即抓到誓者。
+s:addEffect(fk.Damage, {
+  global = true,
+  can_trigger = canTriggerAfterOath,
+  on_use = useAgainstOath,
+})
+s:addEffect(fk.Damaged, {
+  global = true,
+  can_trigger = canTriggerAfterOath,
+  on_use = useAgainstOath,
 })
 
+-- 若结誓时势力尚未确定，之后明置/换将确定势力时再补一次触发机会。
+s:addEffect(fk.GeneralRevealed, {
+  can_trigger = canTriggerAfterOath,
+  on_use = useAgainstOath,
+})
 s:addEffect(H.GeneralTransformed, {
-  can_trigger = canTriggerAfterDetermined,
-  on_use = useAgainstYanshiTarget,
+  can_trigger = canTriggerAfterOath,
+  on_use = useAgainstOath,
 })
 
 return s

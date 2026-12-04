@@ -1,91 +1,84 @@
 local H = require "packages.hegemony.util"
 local s = fk.CreateSkill { name = "fengsui_heg__yanshi", tags = { Skill.Compulsory } }
 
-local function damageCards(player)
-  return table.filter(player:getCardIds("h"), function(id) return Fk:getCardById(id).is_damage_card end)
+-- 本局首次造成/受到伤害后结“誓”，只结一次。
+-- SWORN 记录本局已结过誓，避免衅刃结算清掉 TARGET 后再次结誓。
+local SWORN = s.name .. "_sworn"
+local TARGET = s.name .. "_target"           -- 誓者 id，记在自己身上（隐藏）
+local OATH = "@fengsui_heg__yanshi_target"   -- 挂在誓者身上的可见标记
+
+local function isSworn(player, other)
+  return other and other:isAlive() and other ~= player and
+    tonumber(player:getMark(TARGET)) == other.id
 end
 
--- “首次明置”：用独立标记记录本局是否已经选过配对目标，不复用 _target。
--- 衅刃结算后会把 _target 清 0，若此后赵娥武将牌又回到场上并被明置，
--- 只靠 _target 判断会再选一次目标，与“首次”不符。
-local REVEALED_MARK = s.name .. "_revealed"
-
--- 仍挂 GeneralShown：衅刃挂在 GeneralRevealed 上且要求配对目标已存在，
--- 明置时机必须早于它，否则同一次明置里衅刃会先判定、错过结算。
-s:addEffect(fk.GeneralShown, {
+-- 结誓：本局首次造成伤害后，令受伤角色获得“誓”
+s:addEffect(fk.Damage, {
+  global = true,
   can_trigger = function(self, event, target, player, data)
-    local place = H.inGeneralSkills(player, s.name)
     return target == player and player:isAlive() and player:hasShownSkill(s.name) and
-      player:getMark(REVEALED_MARK) == 0 and player:getMark(s.name .. "_target") == 0 and
-      place ~= nil and data and ((place == "m" and data.m) or (place == "d" and data.d))
+      player:getMark(SWORN) == 0 and data.to and data.to ~= player and data.to:isAlive()
   end,
   on_use = function(self, event, target, player, data)
     local room = player.room
-    local tos = room:askToChoosePlayers(player, {
-      targets = room:getOtherPlayers(player), min_num = 1, max_num = 1,
-      skill_name = s.name, prompt = "#fengsui_heg__yanshi-target", cancelable = false,
-    })
-    if #tos > 0 then
-      room:setPlayerMark(player, s.name .. "_target", tos[1].id)
-      room:setPlayerMark(tos[1], "@fengsui_heg__yanshi_target", "")
-      room:setPlayerMark(player, REVEALED_MARK, 1)
-    end
+    room:setPlayerMark(player, SWORN, 1)
+    room:setPlayerMark(player, TARGET, data.to.id)
+    room:setPlayerMark(data.to, OATH, 1)
   end,
 })
 
-local function isMarkedPair(player, other)
-  return tonumber(player:getMark(s.name .. "_target")) == other.id
-end
+-- 结誓：本局首次受到伤害后，令来源获得“誓”
+s:addEffect(fk.Damaged, {
+  global = true,
+  can_trigger = function(self, event, target, player, data)
+    return target == player and player:isAlive() and player:hasShownSkill(s.name) and
+      player:getMark(SWORN) == 0 and data.from and data.from ~= player and data.from:isAlive()
+  end,
+  on_use = function(self, event, target, player, data)
+    local room = player.room
+    room:setPlayerMark(player, SWORN, 1)
+    room:setPlayerMark(player, TARGET, data.from.id)
+    room:setPlayerMark(data.from, OATH, 1)
+  end,
+})
 
+-- 每回合对彼此造成的伤害+1：赵娥 → 誓者，且造成伤害后摸两张牌。
+-- 用 -turn 后缀，引擎在回合开始时自动清零（沿用 heyi 的 -round 同类写法）。
 s:addEffect(fk.DamageCaused, {
   global = true,
   can_trigger = function(self, event, target, player, data)
-    return target == player and player:isAlive() and player:hasShownSkill(s.name) and data.to and isMarkedPair(player, data.to) and
-      player:getMark(s.name .. "_out-round") == 0
+    return target == player and player:isAlive() and player:hasShownSkill(s.name) and
+      isSworn(player, data.to) and player:getMark(s.name .. "_out-turn") == 0
   end,
   on_use = function(self, event, target, player, data)
     data.damage = data.damage + 1
-    player.room:setPlayerMark(player, s.name .. "_out-round", 1)
+    player.room:setPlayerMark(player, s.name .. "_out-turn", 1)
+    player:drawCards(2, s.name)
   end,
 })
 
+-- 每回合对彼此造成的伤害+1：誓者 → 赵娥
 s:addEffect(fk.DamageInflicted, {
   global = true,
   can_trigger = function(self, event, target, player, data)
-    return player:isAlive() and player:hasShownSkill(s.name) and target == player and data.from and isMarkedPair(player, data.from) and
-      player:getMark(s.name .. "_in-round") == 0
+    return target == player and player:isAlive() and player:hasShownSkill(s.name) and
+      isSworn(player, data.from) and player:getMark(s.name .. "_in-turn") == 0
   end,
   on_use = function(self, event, target, player, data)
     data.damage = data.damage + 1
-    player.room:setPlayerMark(player, s.name .. "_in-round", 1)
+    player.room:setPlayerMark(player, s.name .. "_in-turn", 1)
   end,
 })
 
-s:addEffect(fk.DamageInflicted, {
+-- 誓者死亡后清掉配对与可见标记，避免残留
+s:addEffect(fk.Deathed, {
+  global = true,
   can_refresh = function(self, event, target, player, data)
-    return target == player and data.from ~= nil
+    return player:hasShownSkill(s.name) and isSworn(player, target)
   end,
   on_refresh = function(self, event, target, player, data)
-    player.room:setPlayerMark(player, s.name .. "_source-turn", data.from.id)
-  end,
-})
-
-s:addEffect(fk.DamageInflicted, {
-  can_trigger = function(self, event, target, player, data)
-    return target == player and player:isAlive() and player:hasShownSkill(s.name) and #damageCards(player) > 0
-  end,
-  on_use = function(self, event, target, player, data)
-    local room = player.room
-    room:showCards(player:getCardIds("h"), player, player)
-    local names = {}
-    for _, id in ipairs(damageCards(player)) do table.insertIfNeed(names, Fk:getCardById(id).trueName) end
-    local name = #names == 1 and names[1] or room:askToChoice(player, { choices = names, skill_name = s.name })
-    local cards = table.filter(player:getCardIds("h"), function(id)
-      local c = Fk:getCardById(id)
-      return c.is_damage_card and c.trueName == name
-    end)
-    if #cards > 0 then room:throwCard(cards, s.name, player, player) end
-    data.damage = 0
+    player.room:setPlayerMark(player, TARGET, 0)
+    player.room:setPlayerMark(target, OATH, 0)
   end,
 })
 
