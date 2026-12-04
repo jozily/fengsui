@@ -40,8 +40,7 @@ xuanbei:addEffect("active", {
     for _ = 1, times do
       if to.dead then break end
       H.transformGeneral(room, to, false, false, 1, xuanbei.name)
-      -- 形成珠联璧合即停，副将保持在珠联璧合对象上，不再继续变更
-      if isCompanion(to) then formed = true; break end
+      if isCompanion(to) then formed = true end
     end
     if formed then
       room:handleAddLoseSkills(player, "-" .. xuanbei.name)
