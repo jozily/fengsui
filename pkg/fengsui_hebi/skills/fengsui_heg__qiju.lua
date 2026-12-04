@@ -24,12 +24,18 @@ for _, user in ipairs(users) do
   if user:isAlive() then
     -- 戚举是「使用一张【杀】」，必须是实体杀（含技能转化，如武圣把红牌
     -- 当杀）：用 askToUseCard 走正常出牌，玩家手里没有可用的杀就拿不出来。
+    -- 杀的 mod_target_filter 直接读 extra_data.bypass_distances 决定是否
+    -- 跳过距离判定，不会去调 targetmod 的 bypassDistancesCheck，所以这里
+    -- 必须显式传 bypass_distances，否则选不到远距离目标（无距离失效）。
     local use = room:askToUseCard(user, {
       skill_name = qiju.name,
       pattern = "slash",
       prompt = "#fengsui_heg__qiju-slash", cancelable = true,
+      extra_data = { bypass_distances = true },
     })
     if use then
+      use.extra_data = use.extra_data or {}
+      use.extra_data.bypass_distances = true
       room:useCard(use)
     end
     room:setPlayerMark(user, "fengsui_heg__qiju-turn", 1)
@@ -60,16 +66,8 @@ qiju:addEffect("targetmod", {
       H.getGeneralsRevealedNum(to) ~= H.getGeneralsRevealedNum(owner)
   end,
 })
-qiju:addEffect(fk.CardUseFinished, {
-  global = true,
-  can_trigger = function(self, _, target, player, data)
-    local owner = getOwner(player.room)
-    return owner and target == player and H.getGeneralsRevealedNum(player) == H.getGeneralsRevealedNum(owner) and
-      player:getMark("fengsui_heg__qiju-turn") == 0 and data and data.card and (data.card.name == "slash" or data.card.trueName == "slash") and
-      table.find(data.tos or {}, function(p) return H.getGeneralsRevealedNum(p) ~= H.getGeneralsRevealedNum(owner) end) ~= nil
-  end,
-  on_use = function(self, _, _, player)
-    player.room:setPlayerMark(player, "fengsui_heg__qiju-turn", 1)
-  end,
-})
+-- 原来这里有个 fk.CardUseFinished 的 global trigger，杀用完后弹一次
+-- 「是否发动戚举」并设 qiju-turn=1。但 active 的 on_use 循环里每个 user
+-- 用完杀后已经设过同一个 mark，这个 trigger 纯属重复，还会在莫名其妙的
+-- 时间点弹二次询问，故删除。
 return qiju
