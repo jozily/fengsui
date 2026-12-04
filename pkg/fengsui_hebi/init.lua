@@ -1083,7 +1083,7 @@ Fk:loadTranslationTable{
   [":fengsui_heg__jiezhi"] = "锁定技，其他角色获得你的牌后，其展示之；若弃牌堆中有唯一一张与此牌牌名相同的牌，你获得之，然后本回合你与其不能成为彼此使用牌的目标。",
   ["#fengsui_heg__jiezhi-invoke"] = "节枝：是否发动？",
   ["fengsui_heg__qingsong"] = "青松",
-  [":fengsui_heg__qingsong"] = "当你成为一张基本牌或普通锦囊牌的目标后，你可以将一张与之类别不同的牌交给一名本回合未以此法获得过牌的其他角色，然后摸一张牌。",
+  [":fengsui_heg__qingsong"] = "当你成为一张牌的目标后，你可以将一张与之类别不同的牌交给一名本回合未以此法获得过牌的其他角色，然后摸一张牌。",
   ["@fengsui_heg__qingsong-phase"] = "青松：",
   ["@fengsui_heg__qingsong-turn"] = "青松：",
   ["@fengsui_heg__qingsong-turn1"] = "青松：",

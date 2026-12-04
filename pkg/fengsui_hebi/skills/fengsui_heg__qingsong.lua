@@ -15,19 +15,15 @@ local function hasActualSkill(player)
   return false
 end
 
-local function canTriggerCard(card)
-  return card and (card.type == Card.TypeBasic or card:isCommonTrick())
-end
-
 qingsong:addEffect(fk.TargetConfirmed, {
   global = true,
   anim_type = "defensive",
   can_trigger = function(self, _, target, player, data)
     return target == player and not player.dead and hasActualSkill(player) and
-      canTriggerCard(data and data.card) and not player:isKongcheng() and
+      data and data.card and not player:isKongcheng() and
       table.find(player:getCardIds("h"), function(id)
         local card = Fk:getCardById(id)
-        return card.type ~= data.card.type and canTriggerCard(card)
+        return card.type ~= data.card.type
       end) ~= nil
   end,
   on_cost = function(self, event, target, player, data)
@@ -35,8 +31,7 @@ qingsong:addEffect(fk.TargetConfirmed, {
     local room = player.room
     local candidates = table.filter(player:getCardIds("h"), function(id)
       local hand_card = Fk:getCardById(id)
-      return hand_card.type ~= card.type and
-        canTriggerCard(hand_card)
+      return hand_card.type ~= card.type
     end)
     local targets = table.filter(room:getOtherPlayers(player), function(p)
       return p:getMark(givenMark) == 0

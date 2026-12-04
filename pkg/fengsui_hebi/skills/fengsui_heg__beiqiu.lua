@@ -52,6 +52,7 @@ beiqiu:addEffect(H.GeneralTransformed, {
 })
 beiqiu:addEffect(fk.Death, {
   global = true,
+  mute = true,
   can_trigger = function(self, _, target, player)
     if not target then return false end
     if target == player then
@@ -64,6 +65,9 @@ beiqiu:addEffect(fk.Death, {
   end,
   on_use = function(self, _, target, player)
     local room = player.room
+    if target ~= player then
+      room:broadcastPlaySound("./packages/fengsui/audio/skill/fengsui_heg__beiqiu" .. math.random(12))
+    end
     -- 0 表示「尚未产生所念之人」。首位所念之人死亡后若归零，
     -- 下一个亮将者又会满足 == 0 而成为新的所念之人；但描述里「首位」
     -- 是整局唯一的一位，故写入哨兵 -1，令其死后不再产生新的。

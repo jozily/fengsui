@@ -53,6 +53,9 @@ daoli_on_death:addEffect(fk.Death, {
     -- 因此这里一律不发 Request，直接按座位顺序指定：弹窗不出现，也就
     -- 没有可按的取消键，同时避开死亡结算期间向控制者发请求的类型异常。
     D.prepare(room, firstBySeat(candidates), player)
+    if player:hasSkill("fengsui_heg__beiqiu", true, true) then
+      room:broadcastPlaySound("./packages/fengsui/audio/skill/fengsui_heg__daoli" .. math.random(12))
+    end
   end,
 })
 
