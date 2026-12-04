@@ -1016,6 +1016,51 @@ local function collectTriggerEffects(name)
   return out
 end
 
+-- 卫瓘〖乘隙〗（官方 heg__chengxi）：准备阶段令一名角色视为使用【以逸待劳】，
+-- 若弃置的牌里有非基本牌，则对其目标各造成 1 点伤害。
+-- 官方 AfterCardsMove 只认 move.skillName == "await_exhausted"，但以逸待劳的
+-- 弃牌走 askToDiscard(skill_name = "await_exhausted_skill")，move.skillName 实际是
+-- "await_exhausted_skill"，导致 extra_data.heg__chengxi 永远挂不上、伤害永不触发。
+-- 不改官方文件，这里在已编译的触发效果上整体替换 canRefresh/refresh（运行期字段），
+-- 兼容两种 skillName 后按官方原逻辑挂标记。
+local function overrideChengxi()
+  local function isAwaitDiscard(move)
+    if move.moveReason ~= fk.ReasonDiscard then return false end
+    return move.skillName == "await_exhausted" or
+      move.skillName == "await_exhausted_skill"
+  end
+  for _, effect in ipairs(collectTriggerEffects("heg__chengxi")) do
+    if effect.event == fk.AfterCardsMove and not effect.__fengsui_chengxi_override then
+      effect.canRefresh = function(_self, event, target, player, data)
+        for _, move in ipairs(data) do
+          if isAwaitDiscard(move) then
+            local use_event = player.room.logic:getCurrentEvent():findParent(GameEvent.UseCard)
+            return use_event and use_event.data.card.skillName == "heg__chengxi"
+          end
+        end
+        return false
+      end
+      effect.refresh = function(_self, event, target, player, data)
+        for _, move in ipairs(data) do
+          if isAwaitDiscard(move) then
+            for _, info in ipairs(move.moveInfo) do
+              if Fk:getCardById(info.cardId).type ~= Card.TypeBasic then
+                local use_event = player.room.logic:getCurrentEvent():findParent(GameEvent.UseCard)
+                if use_event then
+                  use_event.data.extra_data = use_event.data.extra_data or {}
+                  use_event.data.extra_data.heg__chengxi = true
+                end
+              end
+            end
+          end
+        end
+      end
+      effect.__fengsui_chengxi_override = true
+      fk.qInfo("[fengsui-overrides] heg__chengxi(乘隙) AfterCardsMove 已覆盖")
+    end
+  end
+end
+
 local function overrideSijian()
   for _, effect in ipairs(collectTriggerEffects("sijian")) do
     if effect.event == fk.AfterCardsMove and not effect.__fengsui_sijian_override then
@@ -1852,6 +1897,7 @@ local function runAllOverrides()
   gateFuliEvent()
   guardCanyunGameOver()
   hookCanyunBattleRoyal()
+  overrideChengxi()
   overrideSijian()
   overrideZhuanzhan()
   overrideKylinBowPrompt()
