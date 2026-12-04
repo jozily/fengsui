@@ -1586,20 +1586,23 @@ local function gateFuliEvent()
   end
 end
 
--- 残愠：持有者死亡时“游戏继续”。
+-- 残愠／余愠：持有者死亡时“游戏继续”。
 -- 胜负判定在 fk.GameOverJudge（先于奖惩 fk.BuryVictim 与 fk.Deathed），
 -- 一旦判出赢家 room:gameOver 会 coroutine.yield 中断，后面的奖惩、变野心家
 -- 都来不及执行。core 的 game_rule 与国战 heg_rule 各有一个 GameOverJudge
--- 效果，这里把两处的 triggerable 都包一层：死者持有残愠时直接返回 false，
+-- 效果，这里把两处的 triggerable 都包一层：死者持有残愠或余愠时直接返回 false，
 -- 让本次死亡不触发胜负判定，流程才能走到奖惩再走到变野心家。
+-- 旧版残愠效果已独立为 fengsui_heg__yuyun 余愠（挂于贾褒），两者须一并拦截。
 local function guardCanyunGameOver()
   for _, skillName in ipairs({ "game_rule", "heg_rule" }) do
     for _, effect in ipairs(collectTriggerEffects(skillName)) do
       if effect.event == fk.GameOverJudge and not effect.__fengsui_canyun_over then
         local orig = effect.triggerable
         effect.triggerable = function(self, event, target, player, data)
-          if data and data.who and data.who:hasSkill("fengsui_heg__canyun", false, true) then
-            fk.qInfo("[fengsui-overrides] 残愠：拦截 " .. skillName .. " 胜负判定，游戏继续")
+          if data and data.who and
+            (data.who:hasSkill("fengsui_heg__canyun", false, true) or
+             data.who:hasSkill("fengsui_heg__yuyun", false, true)) then
+            fk.qInfo("[fengsui-overrides] 残愠/余愠：拦截 " .. skillName .. " 胜负判定，游戏继续")
             return false
           end
           if orig then return orig(self, event, target, player, data) end
