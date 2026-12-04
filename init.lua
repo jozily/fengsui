@@ -1633,6 +1633,54 @@ if Room and not Room._fengsuiLalongGuardWrapped then
   end
 end
 
+-- 野心家建国选势力：场上有魏/晋存活角色时，把这两个势力从候选中去掉。
+-- 原实现按 p.role 移除，但暗置角色的 role 未必是真实势力，这里按
+-- __heg_kingdom 标记（国战里始终保存真实势力）补一层过滤。
+-- 三处建国弹框（官方国战 / heg_rule / fengsuiheg_rule）都用 #wild-choose，
+-- 因此在 Room.askToChoice 层统一拦截即可。
+if Room and not Room._fengsuiWildCountryFilterWrapped then
+  local origAskToChoice = Room.askToChoice
+  if type(origAskToChoice) == "function" then
+    Room.askToChoice = function(self, player, params)
+      if params and params.prompt == "#wild-choose" and type(params.choices) == "table" then
+        local hasWei, hasJin = false, false
+        local alive = self.alive_players or (type(self.getAlivePlayers) == "function" and self:getAlivePlayers()) or {}
+        for _, p in ipairs(alive) do
+          if p ~= player then
+            local k = p:getMark("__heg_kingdom")
+            if type(k) ~= "string" or k == "" then k = p.kingdom end
+            if k == "wei" then hasWei = true end
+            if k == "jin" then hasJin = true end
+          end
+        end
+        if hasWei or hasJin then
+          local choices, all = {}, {}
+          for _, c in ipairs(params.choices) do
+            if not ((hasWei and c == "wei") or (hasJin and c == "jin")) then
+              table.insert(choices, c)
+            end
+          end
+          if #choices > 0 then
+            local newParams = table.clone(params)
+            newParams.choices = choices
+            if type(params.all_choices) == "table" then
+              for _, c in ipairs(params.all_choices) do
+                if not ((hasWei and c == "wei") or (hasJin and c == "jin")) then
+                  table.insert(all, c)
+                end
+              end
+              if #all > 0 then newParams.all_choices = all end
+            end
+            params = newParams
+          end
+        end
+      end
+      return origAskToChoice(self, player, params)
+    end
+    Room._fengsuiWildCountryFilterWrapped = true
+  end
+end
+
 -- 残愠：鏖战动画放完后播紫色火焰特效 + 左上角鏖战旁【残愠】紫色 mark，
 -- 然后所有野心家依次选择移除副将或变更副将。
 -- 切入点是 room:setBanner("@[:]BattleRoyalDummy", ...)：官方国战与
