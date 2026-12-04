@@ -36,4 +36,19 @@ chongjing:addEffect(fk.AfterCardsMove, {
     end
   end,
 })
+
+-- 变更副将后若不再拥有憧京，清除本技能残留的 mark 图标。
+chongjing:addEffect(H.GeneralTransformed, {
+  global = true,
+  is_delay_effect = true,
+  can_trigger = function(self, _, target)
+    return target and not target.dead and
+      target:getMark(mark) ~= 0 and
+      not target:hasSkill(self.name, true, true)
+  end,
+  on_use = function(self, _, target)
+    target.room:setPlayerMark(target, mark, 0)
+  end,
+})
+
 return chongjing

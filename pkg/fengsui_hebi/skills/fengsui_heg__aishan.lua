@@ -44,4 +44,18 @@ aishan:addEffect(fk.HpChanged, {
   end,
 })
 
+-- 变更副将后若不再拥有哀扇，清除本技能残留的 mark 图标，避免旧将标记挂在身上。
+aishan:addEffect(H.GeneralTransformed, {
+  global = true,
+  is_delay_effect = true,
+  can_trigger = function(self, _, target)
+    return target and not target.dead and
+      target:getMark("@fengsui_heg__aishan_kingdom-round") ~= 0 and
+      not target:hasSkill(self.name, true, true)
+  end,
+  on_use = function(self, _, target)
+    target.room:setPlayerMark(target, "@fengsui_heg__aishan_kingdom-round", 0)
+  end,
+})
+
 return aishan
