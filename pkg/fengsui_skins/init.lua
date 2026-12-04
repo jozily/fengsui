@@ -78,12 +78,6 @@ local SKINS = {
     },
   },
   {
-    generals = { "heg__sunxiuj" },
-    files = {
-      "heg__sunxiuj_s1.jpg",
-    },
-  },
-  {
     generals = { "fengsui_heg__hanshou" },
     files = {
       "fengsui_heg__hanshou_s1.jpg",
@@ -160,7 +154,6 @@ Fk:loadTranslationTable {
   ["fengsui_heg__caocen_s1.jpg"] = "此情眷天地",
 
   ["fengsui_heg__kuaishi_s1.jpg"] = "挽君梦",
-  ["heg__sunxiuj_s1.jpg"] = "别重天",
 
   ["fengsui_heg__hanshou_s1.jpg"] = "与香逢",
   ["fengsui_heg__jiawu_s1.jpg"] = "与香逢",
