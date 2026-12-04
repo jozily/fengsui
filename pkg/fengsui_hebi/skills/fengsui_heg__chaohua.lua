@@ -1,6 +1,17 @@
 local H = require "packages.fengsui.hegemony_util"
 local U = require "packages.fengsui.pkg.fengsui_hebi.util"
-local chaohua = fk.CreateSkill {name = "fengsui_heg__chaohua"}
+local chaohua = fk.CreateSkill {
+  name = "fengsui_heg__chaohua",
+  dynamic_desc = function(self, player)
+    -- 选将/技能一览时 player 无房间，回退静态描述
+    if not player or not player.room then return "" end
+    -- 选项2已被删除（mark 在发动者身上）= 只剩摸牌选项
+    if player:getMark(self.name .. "_removed") > 0 then
+      return "fengsui_heg__chaohua_dyn"
+    end
+    return ""
+  end,
+}
 chaohua:addEffect("active", {
   card_num = 0, target_num = 1,
   can_use = function(self, player)
