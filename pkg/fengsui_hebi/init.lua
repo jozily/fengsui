@@ -1280,7 +1280,7 @@ Fk:loadTranslationTable{
   ["fengsui_heg__peitiao"] = "裴迢",
   ["#fengsui_heg__peitiao"] = "沦波渡客",
   ["designer:fengsui_heg__peitiao"] = "公冶长风",
-  ["illustrator:fengsui_heg__peitiao"] = "用户供图",
+  ["illustrator:fengsui_heg__peitiao"] = "官方",
   ["cv:fengsui_heg__peitiao"] = "暂无",
   ["fengsui_heg__lunli"] = "沦离",
   [":fengsui_heg__lunli"] = "每回合限一次，当你于摸牌阶段外获得牌后，你可以移动你与一名其他角色同一区域内的一张牌，然后获得牌的角色令当前回合角色对其造成1点伤害，或暗置一张武将牌且本回合无法明置（须均明置）。",
