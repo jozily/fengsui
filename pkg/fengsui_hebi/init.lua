@@ -1381,7 +1381,7 @@ Fk:loadTranslationTable{
   ["cv:fengsui_heg__jiabao"] = "暂无",
   ["~fengsui_heg__jiabao"] = "母氏未归，女身先绝......",
   ["fengsui_heg__gaofan"] = "告返",
-  [":fengsui_heg__gaofan"] = "当你或其他同势力角色需要响应其与你的一张牌时，你可令其视为响应之，然后被响应方变更副将或对响应方造成1点伤害。",
+  [":fengsui_heg__gaofan"] = "当你或其他同势力角色需要响应其或你的一张牌时，你可令其视为响应之，然后被响应方变更副将或对响应方造成1点伤害。",
   ["fengsui_heg__gaofan_response&"] = "告返",
   [":fengsui_heg__gaofan_response&"] = "你可以视为响应此牌。",
   ["#fengsui_heg__gaofan-response"] = "告返：视为响应此牌",
