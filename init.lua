@@ -1611,6 +1611,28 @@ local function guardCanyunGameOver()
   end
 end
 
+-- 剩最后一名角色时不弹「建国／拉拢」（heg__lalong）选择框。
+-- 根因：zeheg_rule 的 GameOverJudge(hegemony_rule.lua:232) 与
+-- GeneralShown(hegemony_rule.lua:429) 两处，前者靠 winner ~= ""（残局必然非空），
+-- 后者靠「某势力人数 == #alive_players」（残局退化成 1 == 1），都会带出野人建国
+-- 询问。剩 1 人时本应直接结算胜负，不该再问建国。这里不改源技能文件，只在
+-- Room.askToChoice 层拦一层：skill_name 为 heg__lalong 且存活人数 <= 1 时直接
+-- 回 Cancel，让调用方跳过建国分支、继续走正常胜负结算。
+if Room and not Room._fengsuiLalongGuardWrapped then
+  local origAskToChoice = Room.askToChoice
+  if type(origAskToChoice) == "function" then
+    Room.askToChoice = function(self, player, params)
+      if params and params.skill_name == "heg__lalong" and
+          type(self.getAlivePlayers) == "function" and
+          #self:getAlivePlayers() <= 1 then
+        return "Cancel"
+      end
+      return origAskToChoice(self, player, params)
+    end
+    Room._fengsuiLalongGuardWrapped = true
+  end
+end
+
 -- 残愠：鏖战动画放完后播紫色火焰特效 + 左上角鏖战旁【残愠】紫色 mark，
 -- 然后所有野心家依次选择移除副将或变更副将。
 -- 切入点是 room:setBanner("@[:]BattleRoyalDummy", ...)：官方国战与
