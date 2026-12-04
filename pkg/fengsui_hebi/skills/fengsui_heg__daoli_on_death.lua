@@ -32,8 +32,10 @@ local function firstBySeat(candidates)
 end
 
 local daoli_on_death = fk.CreateSkill { name = "#fengsui_heg__daoli_on_death", mute = true }
+-- 与悲秋弃牌同在 fk.Death：低优先级保证悲秋先结算，承接者后取牌。
 daoli_on_death:addEffect(fk.Death, {
   global = true,
+  priority = 0.5,
   can_trigger = function(self, _, target, player)
     -- 悲秋那句「令一名其他同势力角色承接」是锁定技效果，必须发动；悼离是否
     -- 已用过不构成门槛。只有单独持有悼离（无悲秋）时才沿用限定技限制。

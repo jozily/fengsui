@@ -50,9 +50,12 @@ beiqiu:addEffect(H.GeneralTransformed, {
     resolve(self, target, player)
   end,
 })
+-- 描述写「死亡时」。优先于悼离结算：所念之人死亡时先弃置手牌，
+-- 悼离随后才把死者的牌交给承接者，避免先拿牌再被弃掉。
 beiqiu:addEffect(fk.Death, {
   global = true,
   mute = true,
+  priority = 2,
   can_trigger = function(self, _, target, player)
     if not target then return false end
     if target == player then
