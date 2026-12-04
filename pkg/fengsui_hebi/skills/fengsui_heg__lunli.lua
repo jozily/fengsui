@@ -2,14 +2,14 @@ local H = require "packages.fengsui.hegemony_util"
 local U = require "packages.fengsui.pkg.fengsui_hebi.util"
 local lunli = fk.CreateSkill { name = "fengsui_heg__lunli" }
 
--- -turn 后缀由引擎在每个回合结束时清除，对应「每回合限一次」。
+-- -turn 后缀由引擎在每个回合结束时清除，对应「每回合首次」。
 local used_mark = "fengsui_heg__lunli_used-turn"
 
 lunli:addEffect(fk.AfterCardsMove, {
   anim_type = "control",
   can_trigger = function(self, _, _, player, data)
     return player:isAlive() and player:hasSkill(self.name) and
-      player:getMark(used_mark) == 0 and player.phase ~= Player.Draw and
+      player:getMark(used_mark) == 0 and
       table.find(data or {}, function(move)
         -- “获得牌”限定为实际进入手牌区；进入装备区、判定区或其他区域
         -- 的移动不再触发沦离。
@@ -26,6 +26,7 @@ lunli:addEffect(fk.AfterCardsMove, {
         (#player:getCardIds("ej") > 0 or #p:getCardIds("ej") > 0)
     end)
     if #targets == 0 then return false end
+    room:setPlayerMark(player, used_mark, 1)
     local tos = room:askToChoosePlayers(player, {
       targets = targets, min_num = 1, max_num = 1, cancelable = true,
       skill_name = self.name, prompt = "#fengsui_heg__lunli-choose",
@@ -37,7 +38,6 @@ lunli:addEffect(fk.AfterCardsMove, {
   end,
   on_use = function(self, event, _, player)
     local room = player.room
-    room:setPlayerMark(player, used_mark, 1)
     local to = event:getCostData(self).to
     if not to:isAlive() then return end
     local moved = room:askToMoveCardInBoard(player, {
