@@ -4,7 +4,7 @@ local xiarong = fk.CreateSkill {name = "fengsui_heg__xiarong"}
 xiarong:addEffect(fk.Damaged, {
   global = true,
   can_trigger = function(self, _, target, player, data)
-    return player:hasSkill(self.name) and target and data.from and
+    return player:hasSkill(self.name) and target and target:isAlive() and data.from and
       not data.from:inMyAttackRange(target) and
       H.allGeneralsRevealed(player)
   end,
