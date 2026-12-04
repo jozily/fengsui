@@ -14,6 +14,11 @@ end
 
 -- 新版：直接视为响应，不再与贾褒副将易位。
 gaofanResponse:addEffect("viewas", {
+  -- 必须声明 pattern：空串会被 Exppattern:Parse("") 解析成 0 个 matcher，
+  -- 导致 skillButtonValidity 的 matchExp 恒为 false，响应按钮永远不亮。
+  -- 当前要响应的牌型由 responseCardName() 按 Fk.currentResponsePattern 动态决定，
+  -- 故这里用 "." 匹配任意响应牌型。
+  pattern = ".",
   prompt = "#fengsui_heg__gaofan-response",
   card_filter = Util.FalseFunc,
   view_as = function(self, player, cards)
