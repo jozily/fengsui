@@ -23,9 +23,19 @@ tiaomu:addEffect(fk.TargetConfirmed, {
     player:hideGeneral(not place)
     room:drawCards(data.from, 1, tiaomu.name)
     data:setNullified(player)
-    room:setPlayerMark(data.from, target_mark, 1)
+    -- 空串作为标记值：只显示「迢目」，不在后面显示数字
+    room:setPlayerMark(data.from, target_mark, "")
   end,
 })
+
+-- 清空全场迢目标记（死亡 / 朱佩兰武将牌被移除都调用）
+local function clearAllTiaomuMarks(room)
+  for _, p in ipairs(room.alive_players) do
+    if p:getMark(target_mark) ~= 0 then
+      room:setPlayerMark(p, target_mark, 0)
+    end
+  end
+end
 
 -- 朱佩兰死亡后移除全场迢目标记
 tiaomu:addEffect(fk.Death, {
@@ -34,12 +44,21 @@ tiaomu:addEffect(fk.Death, {
     return target == player and player:hasSkill(tiaomu.name, true, true)
   end,
   on_use = function(self, _, target, player)
-    local room = player.room
-    for _, p in ipairs(room.alive_players) do
-      if p:getMark(target_mark) ~= 0 then
-        room:setPlayerMark(p, target_mark, 0)
-      end
-    end
+    clearAllTiaomuMarks(player.room)
+  end,
+})
+
+-- 朱佩兰武将牌被移除（睽离换将/移除等）后同样清空全场迢目标记
+tiaomu:addEffect(H.GeneralRemoved, {
+  global = true,
+  can_trigger = function(self, _, target, player, data)
+    return target == player and data and
+      (data.origName == "fengsui_heg__zhupeilan" or
+        (data.origName and Fk.generals[data.origName] and
+          table.contains(Fk.generals[data.origName]:getSkillNameList(true), tiaomu.name)))
+  end,
+  on_use = function(self, _, target, player)
+    clearAllTiaomuMarks(player.room)
   end,
 })
 

@@ -8,7 +8,8 @@ local kuili = fk.CreateSkill {
 kuili:addEffect(fk.Death, {
   can_trigger = function(self, _, target, player)
     local mark = target and target:getMark("@fengsui_heg__tiaomu")
-    return target and target ~= player and mark ~= nil and mark ~= 0 and mark ~= "" and
+    -- 迢目标记值为空串（只显示标记名），空串同样表示「获得过牌」
+    return target and target ~= player and mark ~= nil and mark ~= 0 and
       player:hasSkill(kuili.name, true)
   end,
   on_use = function(self, _, target, player)
