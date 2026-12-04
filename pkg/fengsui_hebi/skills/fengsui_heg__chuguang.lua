@@ -10,7 +10,7 @@ chuguang:addEffect(fk.AfterSkillEffect, {
   global = true,
   can_trigger = function(self, _, target, player, data)
     local skillName = data and data.skill and data.skill:getSkeleton().name
-    return target == player and player:isAlive() and player:hasShownSkill(self.name) and
+    return target == player and player:isAlive() and player:hasSkill(self.name) and
       (skillName == "fengsui_heg__jiaosu" or skillName == "fengsui_heg__yaoming") and
       player:getMark(countMark) > 0 and player:getMark(targetMark) ~= 0
   end,
@@ -53,7 +53,7 @@ chuguang:addEffect(fk.RoundStart, refreshCount)
 chuguang:addEffect(fk.AfterDying, {
   global = true,
   can_trigger = function(self, _, target, player)
-    return target and target:isAlive() and player:isAlive() and target:getMark("fengsui_heg__jiaosu_target") > 0 and player:hasShownSkill(self.name)
+    return target and target:isAlive() and player:isAlive() and target:getMark("fengsui_heg__jiaosu_target") > 0 and player:hasSkill(self.name)
   end,
   on_use = function(self, _, target, player)
     local room = player.room
@@ -72,7 +72,7 @@ chuguang:addEffect(fk.AfterDying, {
 chuguang:addEffect(fk.Death, {
   global = true,
   can_trigger = function(self, _, target, player)
-    return target and player:isAlive() and target:getMark("fengsui_heg__yaoming_target") > 0 and player:hasShownSkill(self.name)
+    return target and player:isAlive() and target:getMark("fengsui_heg__yaoming_target") > 0 and player:hasSkill(self.name)
   end,
   on_use = function(self, _, target, player)
     local room = player.room

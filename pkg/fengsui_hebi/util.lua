@@ -2,6 +2,48 @@ local H = require "packages.fengsui.hegemony_util"
 
 local U = {}
 
+-- 国战的 compareKingdomWith 对 kingdom == "unknown" 的暗置武将一律返回 false。
+-- 技能判定“同势力”时需要按暗将牌背后真实的势力来算，否则暗置角色会被当成无势力。
+function U.getActualKingdom(player)
+  if not player then return end
+  if H.isWildPlayer(player) then
+    local role = player.role
+    if type(role) == "string" and role ~= "" and role ~= "wild" then return role end
+    return "wild"
+  end
+  local kingdom = player:getMark("__heg_kingdom")
+  if type(kingdom) == "string" and kingdom ~= "" and kingdom ~= "unknown" then
+    return kingdom
+  end
+  if player.kingdom and player.kingdom ~= "unknown" then
+    return H.getKingdom(player)
+  end
+  local main = Fk.generals[H.getActualGeneral(player, false)]
+  if main then
+    if main.kingdom and main.kingdom ~= "wild" and main.kingdom ~= "unknown" then
+      return main.kingdom
+    end
+    if main.subkingdom and main.subkingdom ~= "unknown" then
+      return main.subkingdom
+    end
+  end
+  local deputy = Fk.generals[H.getActualGeneral(player, true)]
+  if deputy and deputy.kingdom and deputy.kingdom ~= "wild" and deputy.kingdom ~= "unknown" then
+    return deputy.kingdom
+  end
+end
+
+function U.compareActualKingdom(a, b)
+  if a == b then return true end
+  if not a or not b then return false end
+  -- 两人都已明置时继续走官方比较，保留连枝等 Fengsui 对势力关系的修正。
+  if a.kingdom ~= "unknown" and b.kingdom ~= "unknown" then
+    return H.compareKingdomWith(a, b)
+  end
+  local ka, kb = U.getActualKingdom(a), U.getActualKingdom(b)
+  return ka ~= nil and kb ~= nil and ka == kb
+end
+
 function U.getMajorKingdoms(room)
   local kingdoms = {}
   for _, player in ipairs(room.alive_players) do
@@ -149,7 +191,7 @@ function U.refreshChuguangMark(player)
     return
   end
   local m = #table.filter(room.alive_players, function(p)
-    return H.compareKingdomWith(player, p)
+    return U.compareActualKingdom(player, p)
   end)
   room:setPlayerMark(player, chuguangVisible, n .. "/" .. m)
   -- 次数一旦达到边界，皎宿／曜暝本轮内持续失效；之后同势力人数变化只更新

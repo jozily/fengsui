@@ -3,8 +3,8 @@ local U = require "packages.fengsui.pkg.fengsui_hebi.util"
 local yaoming = fk.CreateSkill { name = "fengsui_heg__yaoming", tags = { Skill.DeputyPlace } }
 yaoming:addEffect(fk.TargetSpecified, {
   can_trigger = function(self, _, target, player, data)
-    return player:hasShownSkill(self.name) and U.getSkillPlace(player, self.name) == true and data and data.from and
-      H.compareKingdomWith(player, data.from) and data.card and data.to and not H.compareKingdomWith(player, data.to) and
+    return player:hasSkill(self.name) and U.getSkillPlace(player, self.name) == true and data and data.from and
+      U.compareActualKingdom(player, data.from) and data.card and data.to and not U.compareActualKingdom(player, data.to) and
       (not data.use or #data.use.tos == 1)
   end,
   on_cost = function(self, event, _, player, data)
