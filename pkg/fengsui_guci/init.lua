@@ -79,8 +79,7 @@ fengsui_heg__fuhuanghou:addSkill("fengsui_heg__weiluan")
 
 local gongsunxiu = General:new(extension, "fengsui_heg__gongsunxiu", "qun", 4)
 gongsunxiu:addCompanions("ld__gongsunyuan")
--- 蹑江暂不挂载：gongsunxiu:addSkills { "fengsui_heg__kuizhen", "fengsui_heg__niejiang" }
-gongsunxiu:addSkills { "fengsui_heg__kuizhen" }
+gongsunxiu:addSkills { "fengsui_heg__kuizhen", "fengsui_heg__niejiang" }
 
 local liufuren = General:new(extension, "fengsui_heg__liufuren", "qun", 3, 3, General.Female)
 liufuren:addSkills { "fengsui_heg__dulu", "fengsui_heg__shigong" }

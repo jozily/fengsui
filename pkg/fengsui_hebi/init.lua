@@ -948,7 +948,7 @@ Fk:loadTranslationTable{
   [":fengsui_heg__kuizhen"] = "出牌阶段限一次，你可以弃置一张黑色【杀】，令一名与你势力不同的角色视为对你使用一张【决斗】，若你因此受到伤害，你观看其手牌并获得其中的【杀】，若没有【杀】，其失去1点体力。",
   ["#fengsui_heg__kuizhen-view"] = "溃阵：观看 %dest 的手牌",
   ["fengsui_heg__niejiang"] = "蹑江",
-  [":fengsui_heg__niejiang"] = "锁定技，每名角色每轮限一次，当一名角色的体力值变化后，若为全场最低，你摸一张牌。",
+  [":fengsui_heg__niejiang"] = "锁定技，你与体力值全场唯一最低的其他角色的距离始终为1，且其受到伤害后，若伤害来源为你，你摸一张牌。",
   ["$fengsui_heg__kuizhen1"] = "贼尚惧孔明一州之地，今敢来攻我邪！",
   ["$fengsui_heg__kuizhen2"] = "尔等忘北地之风乎？尔等忘北地之寒乎？",
   ["$fengsui_heg__niejiang1"] = "周武继文王之志而开国百年，今吾亦可为之。",
