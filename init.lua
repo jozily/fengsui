@@ -1036,6 +1036,48 @@ local function overrideSijian()
   end
 end
 
+-- 马隆〖转战〗：官方/OL 两版实现都把「场上有未确定势力角色」写反或漏判，
+-- 导致残局没有暗将时【杀】依然不能指向明将。这里不改官方文件，只在
+-- 已编译的 related_skills 上替换两个判定函数：
+--   1. 有未确定势力角色时，【杀】无距离限制；
+--   2. 有未确定势力角色时，【杀】不能指定已确定势力角色；
+--   3. 没有未确定势力角色时，两条限制都不生效。
+local function overrideZhuanzhan()
+  local function hasUndetermined(room)
+    if not room then return false end
+    local alive = room.alive_players or
+      (type(room.getAlivePlayers) == "function" and room:getAlivePlayers()) or {}
+    for _, p in ipairs(alive) do
+      if p.kingdom == "unknown" then return true end
+    end
+    return false
+  end
+  for _, name in ipairs({ "heg__zhuanzhan", "zq_heg__zhuanzhan" }) do
+    local main = Fk.skills and Fk.skills[name]
+    if main and not main.__fengsuiZhuanzhanOverridden then
+      -- 第一个效果会成为主技能本身，targetmod / prohibit 都可能落在主技能上。
+      local effects = { main }
+      for _, sk in ipairs(main.related_skills or {}) do table.insert(effects, sk) end
+      for _, sk in ipairs(effects) do
+        if type(sk.bypassDistancesCheck) == "function" then
+          sk.bypassDistancesCheck = function(_self, player, skill, card, to)
+            return player:hasSkill(name) and skill and skill.trueName == "slash_skill" and
+              hasUndetermined(Fk:currentRoom())
+          end
+        end
+        if type(sk.isProhibited) == "function" then
+          sk.isProhibited = function(_self, from, to, card)
+            return from and from:hasSkill(name) and card and card.trueName == "slash" and
+              to and to.kingdom ~= "unknown" and hasUndetermined(Fk:currentRoom())
+          end
+        end
+      end
+      main.__fengsuiZhuanzhanOverridden = true
+      fk.qInfo("[fengsui-overrides] " .. name .. "(转战) 判定已修正")
+    end
+  end
+end
+
 -- 官方麒麟弓在传入 card_data 选择框时漏传 prompt，AI 会在解析空提示词时崩溃。
 -- 仅补充该技能的默认提示，不改官方技能逻辑。
 local function overrideKylinBowPrompt()
@@ -1802,6 +1844,7 @@ local function runAllOverrides()
   guardCanyunGameOver()
   hookCanyunBattleRoyal()
   overrideSijian()
+  overrideZhuanzhan()
   overrideKylinBowPrompt()
   overrideBianfurenGender()
   overrideLukangKeshou()

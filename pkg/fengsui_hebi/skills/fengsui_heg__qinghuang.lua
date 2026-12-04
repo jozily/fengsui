@@ -4,6 +4,15 @@ local qinghuang = fk.CreateSkill { name = "fengsui_heg__qinghuang" }
 
 local last_mark = "fengsui_heg__qinghuang-last"
 
+-- 副将可能是士兵牌（blank_*），H.hasGeneral 会把士兵排除；易位只看副将位
+-- 是否有武将牌，因此这里按槽位判断，暗置时读 __heg_deputy。
+local function hasDeputySlot(p)
+  local name = p.deputyGeneral
+  if not name or name == "" then return false end
+  if name == "anjiang" then return p:getMark("__heg_deputy") ~= 0 end
+  return Fk.generals[name] ~= nil
+end
+
 local function validUse(target, player, data)
   -- global 触发技不校验技能归属；武将牌暗置后技能已移除，仍会弹询问框
   if not player:hasSkill(qinghuang.name) then return false end
@@ -31,7 +40,7 @@ qinghuang:addEffect(fk.CardUseFinished, {
   global = true,
   can_trigger = function(self, _, target, player, data)
     if not validUse(target, player, data) then return false end
-    if not H.hasGeneral(player, true) or not H.hasGeneral(target, true) then return false end
+    if not hasDeputySlot(player) or not hasDeputySlot(target) then return false end
     local previous = target:getMark(last_mark)
     local color = data.card.color or 0
     local card_type = data.card.type or 0

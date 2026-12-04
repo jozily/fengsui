@@ -11,6 +11,10 @@ local function cleanup(room, player)
   room:setPlayerMark(player, "fengsui_heg__daoli_extra", 0)
   local stolen = _G.__fengsui_heg_daoli_stolen[player.id]
   if stolen then
+    -- 标记随牌移动；阶段结束时无论牌是否还在，都清掉，避免留在牌堆里。
+    for _, id in ipairs(stolen) do
+      room:setCardMark(Fk:getCardById(id), "@@fengsui_heg__daoli", 0)
+    end
     local present = table.filter(stolen, function(id)
       return table.contains(player:getCardIds("hej"), id)
     end)

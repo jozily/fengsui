@@ -25,10 +25,9 @@ function M.prepare(room, receiver, deceased)
   end
   local cards = deceased:getCardIds("hej")
   if #cards > 0 then
-    room:obtainCard(receiver, cards, true, fk.ReasonPrey, deceased, "fengsui_heg__daoli")
-    for _, id in ipairs(cards) do
-      room:setCardMark(Fk:getCardById(id), "@@fengsui_heg__daoli", 1)
-    end
+    -- 用 moveMark 随移动一并下发，客户端才能在牌进入手牌时看到「悼离」标记。
+    room:obtainCard(receiver, cards, true, fk.ReasonPrey, deceased,
+      "fengsui_heg__daoli", { "@@fengsui_heg__daoli", 1 })
   end
   local gained = {}
   for _, mark in ipairs(M.marks) do

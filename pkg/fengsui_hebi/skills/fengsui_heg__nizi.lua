@@ -33,7 +33,9 @@ local function canFinish(counts, remaining)
   return false
 end
 
-nizi:addEffect(fk.CardUseFinished, { global = true,
+-- 额外结算必须在牌生效前记入 CardUseStruct，因此挂在目标声明之后，
+-- 而不是 CardUseFinished（那时牌已经结算完毕）。
+nizi:addEffect(fk.AfterCardTargetDeclared, { global = true,
   can_trigger = function(self, _, target, player, data)
     local card = data and data.card
     if not (target and player:hasSkill(self.name) and H.compareKingdomWith(player,target)
@@ -91,11 +93,8 @@ nizi:addEffect(fk.CardUseFinished, { global = true,
     if last_mark then
       room:setPlayerMark(player, "fengsui_heg__zhuiji-last", last_mark)
     end
-    local use = room:askToUseVirtualCard(player, {
-      name = card.name, skill_name = self.name, cancelable = false,
-    })
     room:setPlayerMark(player, self.name .. "-processing", 0)
-    if not use then return end
+    data.additionalEffect = (data.additionalEffect or 0) + 1
     if H.getGeneralsRevealedNum(player) == 2 then
       local place = require("packages.fengsui.pkg.fengsui_hebi.util").getSkillPlace(player, self.name)
       if place ~= nil then player:hideGeneral(place) end
