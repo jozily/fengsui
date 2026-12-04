@@ -4,13 +4,14 @@ local function getOwner(room)
   if not room or not room.alive_players then return nil end
   return table.find(room.alive_players, function(p)
     return p:hasShownSkill(qiju.name) and H.inGeneralSkills(p, qiju.name) ~= nil and
-      p:getMark("fengsui_heg__qiju_used") > 0
+      p:usedSkillTimes(qiju.name, Player.HistoryGame) > 0
   end)
 end
-qiju:addEffect("active", {card_num=0,target_num=0,can_use=function(self,p) return p:hasShownSkill(self.name) and p:getMark("fengsui_heg__qiju_used")==0 end,card_filter=Util.FalseFunc,target_filter=Util.FalseFunc,on_use=function(self,room,effect)
+qiju:addEffect("active", {card_num=0,target_num=0,can_use=function(self,p) return p:hasShownSkill(self.name) and p:usedSkillTimes(self.name, Player.HistoryGame)==0 end,card_filter=Util.FalseFunc,target_filter=Util.FalseFunc,on_use=function(self,room,effect)
  local p=effect.from;
 
-room:setPlayerMark(p,"fengsui_heg__qiju_used",1);
+-- 戚举是 Limited 技能，引擎在 on_use 前已自动记录 HistoryGame 使用次数；
+-- 用引擎次数而非自定义 mark，朝华的重置（setSkillUseHistory 0）才能生效。
 
 local n=H.getGeneralsRevealedNum(p);
 

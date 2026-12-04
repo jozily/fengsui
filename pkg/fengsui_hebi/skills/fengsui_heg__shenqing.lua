@@ -23,7 +23,7 @@ shenqing:addEffect(fk.EventPhaseStart, {
     local room = player.room
     local x = companionMarkCount(room)
     if #player:getCardIds("he") < x then return false end
-    room:askToDiscard(player, {
+    local discarded = room:askToDiscard(player, {
       min_num = x,
       max_num = x,
       include_equip = true,
@@ -31,6 +31,7 @@ shenqing:addEffect(fk.EventPhaseStart, {
       prompt = "#fengsui_heg__shenqing-discard:::" .. x,
       cancelable = true,
     })
+    if not discarded or #discarded == 0 then return false end
     local drawNum = x + 1
     -- 选项文本写成「键:::参数」，客户端 processPrompt 会把 %arg 换成实际数字。
     local drawChoice = ("fengsui_heg__shenqing_draw:::%d"):format(drawNum)
@@ -39,6 +40,7 @@ shenqing:addEffect(fk.EventPhaseStart, {
       choices = choices,
       skill_name = shenqing.name,
       prompt = "#fengsui_heg__shenqing-choice:::" .. drawNum,
+      cancelable = false,
     })
     if not choice then return false end
     event:setCostData(self, { to = target, choice = choice, x = drawNum })
@@ -55,14 +57,5 @@ shenqing:addEffect(fk.EventPhaseStart, {
     end
   end,
 })
-
-Fk:loadTranslationTable {
-  ["fengsui_heg__shenqing"] = "申情",
-  [":fengsui_heg__shenqing"] = "同势力角色的出牌阶段开始时，你可以弃置X张牌，令其选择一项：1.摸X+1张牌（X为场上珠联璧合标记数且至少为1）；2.<a href='heg__hebi'>合璧</a>。",
-  ["#fengsui_heg__shenqing-discard"] = "申情：弃置 %arg 张牌",
-  ["#fengsui_heg__shenqing-choice"] = "申情：请选择一项（可摸 %arg 张牌）",
-  ["fengsui_heg__shenqing_hebi"] = "合璧",
-  ["fengsui_heg__shenqing_draw"] = "摸 %arg 张牌",
-}
 
 return shenqing

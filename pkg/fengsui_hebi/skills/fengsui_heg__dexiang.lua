@@ -17,7 +17,12 @@ end
 
 dexiang:addEffect(fk.TargetSpecified, {
   anim_type = "defensive",
-  on_cost = function() return true end,
+  on_cost = function(self, event, target, player, data)
+    return player.room:askToSkillInvoke(player, {
+      skill_name = dexiang.name,
+      prompt = "#fengsui_heg__dexiang-trigger:::" .. data.card:toLogString(),
+    })
+  end,
   can_trigger = function(self, event, target, player, data)
     return player:hasSkill(dexiang.name) and
       (data.card.type == Card.TypeBasic or data.card:isCommonTrick()) and

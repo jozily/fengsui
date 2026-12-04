@@ -79,9 +79,4 @@ kunshi:addTest(function(room, me)
   lu.assertFalse(isKunshiSiege(attacker, victim, support))
 end)
 
-Fk:loadTranslationTable{
-  ["fengsui_heg__kunshi"] = "困势",
-  [":fengsui_heg__kunshi"] = "阵法技，锁定技，当你对被围攻角色造成伤害后，若你是此围攻关系中的围攻角色，此伤害+1；当你受到伤害后，若你是此围攻关系中的被围攻角色，此伤害+1；你的围攻关系内，未确定势力角色视为形成围攻关系的一方。",
-}
-
 return kunshi

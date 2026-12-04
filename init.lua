@@ -923,6 +923,21 @@ Fk:loadTranslationTable {
   ["fengsui_heg__shenqingRemake4"] = "申情",
   [":fengsui_heg__shenqingRemake4"] = "当你受到伤害后或出牌阶段开始时，你可以令一名同势力角色摸X+1张牌或选择是否<a href='heg__hebi'>合璧</a>（X为场上珠联璧合标记数）。",
 
+  -- 2026-12-04 改版存档
+  ["fengsui_heg__lunliRemake"] = "沦离",
+  [":fengsui_heg__lunliRemake"] = "每回合限一次，当你于摸牌阶段外获得牌后，你可以移动你与一名其他角色同一区域内的一张牌，然后获得牌的角色令当前回合角色对其造成1点伤害，或暗置一张武将牌且本回合无法明置（须均明置）。",
+  ["#fengsui_heg__lunliRemake-choose"] = "沦离：选择一名其他角色",
+  ["#fengsui_heg__lunliRemake-move"] = "沦离：移动你与其区域内的一张牌",
+  ["#fengsui_heg__lunliRemake-choice"] = "沦离：由获得移动牌的角色选择一项",
+  ["fengsui_heg__lunliRemake_damage"] = "令当前回合角色对其造成1点伤害",
+  ["fengsui_heg__lunliRemake_hide"] = "暗置一张武将牌且本回合无法明置",
+  ["fengsui_heg__lunliRemake_main"] = "暗置主将",
+  ["fengsui_heg__lunliRemake_deputy"] = "暗置副将",
+  ["#fengsui_heg__lunliRemake-place"] = "沦离：选择暗置的武将牌",
+  ["fengsui_heg__dexiangRemake2"] = "德象",
+  [":fengsui_heg__dexiangRemake2"] = "当一张基本牌或普通锦囊牌指定目标后，若存在至少一名与你势力相同的角色满足：其不是此牌的目标、其与此牌使用者的距离不大于1、其武将牌均明置，其可以依次暗置一张武将牌成为此牌的额外目标。",
+  ["#fengsui_heg__dexiangRemake2-invoke"] = "德象：你可以暗置一张武将牌成为 %arg 的目标",
+
   -- 2026-12-02 第二批改版存档（节枝/青松/赏募/敦盟/如晤/赫辞）
   ["fengsui_heg__jiezhiRemake2"] = "节枝",
   [":fengsui_heg__jiezhiRemake2"] = "锁定技，其他角色获得你的牌后，你展示之，若弃牌堆有唯一一张与此牌牌名相同的牌，你获得之，然后此回合内你与其无法成为彼此使用牌的目标。",

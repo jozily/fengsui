@@ -64,13 +64,4 @@ jietu:addEffect("targetmod", {
     end
   end,
 })
-Fk:loadTranslationTable{
-  ["fengsui_heg__jietu"] = "捷途",
-  [":fengsui_heg__jietu"] = "阵法技，出牌阶段限一次，你可以重铸与你同一队列所有角色的各一张牌。与你同一队列的角色重铸牌后，若为装备牌，则其摸一张牌且本轮于出牌阶段内使用【杀】次数+1。",
-  ["#fengsui_heg__jietu-active"] = "捷途：令同一队列所有角色各重铸一张牌",
-  ["#fengsui_heg__jietu-recast"] = "捷途：请选择一张牌进行重铸。若你重铸了装备牌将额外摸牌并增加出【杀】次数",
-  ["@fengsui_heg__jietu"] = "捷途：",
-  ["@fengsui_heg__jietu-phase"] = "捷途：",
-}
-
 return jietu
