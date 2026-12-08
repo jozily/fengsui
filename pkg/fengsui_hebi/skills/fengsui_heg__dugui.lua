@@ -57,22 +57,29 @@ dugui:addEffect(fk.Damaged, {
   end,
   on_use = function(self, event, _, player)
     local room = player.room
+    -- targets 用 room.players（含已阵亡角色）：亡者的武将牌仍可参与珠联璧合。
     local tos = room:askToChoosePlayers(player, {
-      targets = room.alive_players, min_num = 1, max_num = 2,
+      targets = room.players, min_num = 1, max_num = 2,
       skill_name = self.name, prompt = "#fengsui_heg__dugui-choose", cancelable = false,
     })
     if #tos == 0 then return end
     local paired = companionDraws(tos)
+    -- 只有存活且真正摸到牌才算配对分支成立。若仅亡者自身主副将构成配对，
+    -- 不应让空转吞掉下方的合璧分支，故按实际摸牌数判断是否结束。
+    local drawn = 0
     if #paired > 0 then
       for _, item in ipairs(paired) do
-        if item.player:isAlive() then item.player:drawCards(item.count, self.name) end
+        if item.player:isAlive() and item.count > 0 then
+          item.player:drawCards(item.count, self.name)
+          drawn = drawn + item.count
+        end
       end
-      return
     end
-    -- 新版：不再二次选择。仅当所选角色中恰好一名与裴迢同势力，
+    if drawn > 0 then return end
+    -- 新版：不再二次选择。仅当所选角色中恰好一名存活的同势力角色，
     -- 且其主副将尚未构成珠联璧合时，直接令其选择是否合璧。
     local same_kingdom = table.filter(tos, function(p)
-      return H.compareKingdomWith(player, p)
+      return p:isAlive() and H.compareKingdomWith(player, p)
     end)
     if #same_kingdom == 1 and not hasCompanionPair(same_kingdom[1]) then
       H.askToHebiOrTransform(room, same_kingdom[1], self.name, true)
@@ -82,7 +89,7 @@ dugui:addEffect(fk.Damaged, {
 
 Fk:loadTranslationTable {
   ["#fengsui_heg__dugui-invoke"] = "渡归：是否发动？",
-  ["#fengsui_heg__dugui-choose"] = "渡归：选择至多两名角色",
+  ["#fengsui_heg__dugui-choose"] = "渡归：选择至多两名角色（可选择已阵亡角色）",
   ["#fengsui_heg__dugui-hebi"] = "渡归：选择一名角色，令其选择是否合璧",
 }
 return dugui
