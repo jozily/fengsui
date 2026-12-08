@@ -9,7 +9,7 @@ jincai:addEffect(fk.TargetConfirmed, {
       data.card and data.card.color == Card.Red and
       (data.card.type == Card.TypeBasic or data.card:isCommonTrick()) and
       H.allGeneralsRevealed(data.from) and
-      player:hasSkill(self.name) and player:usedSkillTimes(self.name, Player.HistoryTurn) == 0
+      player:hasSkill(self.name) and player:usedSkillTimes(self.name, Player.HistoryRound) == 0
   end,
   on_cost = function(self, event, target, player, data)
     return player.room:askToSkillInvoke(player, {

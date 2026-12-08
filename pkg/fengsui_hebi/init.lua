@@ -837,7 +837,7 @@ Fk:loadTranslationTable{
   ["illustrator:fengsui_heg__zhangbai"] = "官方",
   ["cv:fengsui_heg__zhangbai"] = "暂无",
   ["fengsui_heg__jincai"] = "矜才",
-  [":fengsui_heg__jincai"] = "每回合限一次，当你成为一张红色基本牌或普通锦囊牌的目标后，若使用者武将牌均明置，你可以令其选择一项：1.暗置一张武将牌且本回合无法明置，然后你获得此牌；2.令此牌对你无效。",
+  [":fengsui_heg__jincai"] = "每轮限一次，当你成为一张红色基本牌或普通锦囊牌的目标后，若使用者武将牌均明置，你可以令其选择一项：1.暗置一张武将牌且本回合无法明置，然后你获得此牌；2.令此牌对你无效。",
   ["#fengsui_heg__jincai-choose"] = "矜才：选择一名角色令其选择一项",
   ["#fengsui_heg__jincai-choice"] = "矜才：请选择一项（技能发动者为 %dest）",
   ["fengsui_heg__jincai_draw"] = "摸两张牌并暗置一张武将牌，本轮对技能发动者的下一次伤害-1",
