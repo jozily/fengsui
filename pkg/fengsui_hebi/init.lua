@@ -1370,7 +1370,7 @@ Fk:loadTranslationTable{
 
 Fk:loadTranslationTable{
   ["fengsui_heg"] = "烽燧燎原",
-  ["heg__hebi"] = "合璧：将副将变更为与主将配对且本局未被变更过的珠联璧合武将牌，然后获得一枚珠联璧合标记，如果没有与之配对的珠联璧合对象则自动变更副将。",
+  ["heg__hebi"] = "合璧：将副将变更为与主将配对且本局未被变更过且场上明置或暗置均未出现的珠联璧合武将牌，然后获得一枚珠联璧合标记，如果没有与之配对的珠联璧合对象则自动变更副将。",
 }
 
 Fk:loadTranslationTable{
