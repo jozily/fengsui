@@ -339,6 +339,12 @@ function compat.askToHebiOrTransform(room, player, skillName, cancelable)
   local main = Fk.generals[modern.getActualGeneral(player, false)]
   if not main then return compat.transformGeneral(room, player, false, false, 1, skillName) end
 
+  -- 桌面表特殊规则：每名角色每局游戏限成功执行一次合璧，
+  -- 此后其合璧时改为直接变更副将（不再进入配对池）。标记随局重置。
+  if (tonumber(player:getMark("@!!heg_hebi_success")) or 0) > 0 then
+    return compat.transformGeneral(room, player, false, false, 1, skillName)
+  end
+
   -- 合璧候选池：配对对象只能是常规势力武将。野心家势力武将只能做主将
   -- （野心家角色只能做主将），中立者是特殊身份而非可选势力；按上层
   -- 规则「野心家不可与中立者或另一野心家配对」一并从池中排除。
@@ -395,6 +401,8 @@ function compat.askToHebiOrTransform(room, player, skillName, cancelable)
   returnGenerals(room, companions, general)
   changeGeneral(room, player, general, false, false, data)
   modern.addHegMark(player, "companion", 1)
+  -- 记录本局已成功合璧一次（每局限成功一次的规则）
+  room:addPlayerMark(player, "@!!heg_hebi_success", 1)
   return true
 end
 
