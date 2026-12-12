@@ -1284,7 +1284,7 @@ Fk:loadTranslationTable{
   ["illustrator:fengsui_heg__peitiao"] = "官方",
   ["cv:fengsui_heg__peitiao"] = "暂无",
   ["fengsui_heg__lunli"] = "沦离",
-  [":fengsui_heg__lunli"] = "当你每回合首次获得牌后，你可以移动场上的一张牌（一方须为你），接收方选择一项：1.令当前回合角色对其造成1点伤害；2.若其武将牌均明置，暗置一张武将牌且本回合无法明置。",
+  [":fengsui_heg__lunli"] = "当你每回合首次获得牌后，你可以移动你与一名其他角色区域内的一张牌，接收方选择一项：1.令当前回合角色对其造成1点伤害；2.若其武将牌均明置，暗置一张武将牌且本回合无法明置。",
   ["#fengsui_heg__lunli-choose"] = "沦离：选择一名其他角色",
   ["#fengsui_heg__lunli-move"] = "沦离：移动你与其区域内的一张牌",
   ["#fengsui_heg__lunli-choice"] = "沦离：接收方选择一项",
