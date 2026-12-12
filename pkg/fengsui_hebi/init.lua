@@ -894,7 +894,7 @@ Fk:loadTranslationTable{
   ["illustrator:fengsui_heg__mazhi"] = "官方",
   ["cv:fengsui_heg__mazhi"] = "暂无",
   ["fengsui_heg__shenqing"] = "申情",
-  [":fengsui_heg__shenqing"] = "同势力角色的出牌阶段开始时，你可以重铸X张牌并令其选择一项：1.摸X张牌（X为场上珠联璧合标记数且至少为1、至多为同势力角色数）；2.<a href='heg__hebi'>合璧</a>。",
+  [":fengsui_heg__shenqing"] = "当一名角色于其回合内首次使用基本牌或普通锦囊牌指定目标后，若目标与其有珠联璧合的武将牌，你可以令其中每张对应角色依次摸一张牌或对其结算两次。",
   ["#fengsui_heg__shenqing-invoke"] = "申情：选择一名同势力角色",
   ["#fengsui_heg__shenqing-recast"] = "申情：重铸 %arg 张牌",
   ["#fengsui_heg__shenqing-discard"] = "申情：弃置 %arg 张牌",
