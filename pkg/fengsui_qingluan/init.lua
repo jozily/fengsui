@@ -74,7 +74,7 @@ local zhugelian = General:new(extension, "fengsui_heg__zhugelian", "jin", 3, 3, 
 zhugelian:addSkills { "fengsui_heg__chaohua", "fengsui_heg__qiju" }
 
 local peixia = General:new(extension, "fengsui_heg__peixia", "jin", 3)
-peixia:addSkill("fengsui_heg__xuanke")
+peixia:addSkills { "fengsui_heg__xuanke", "fengsui_heg__huishang" }
 
 wangqian:addCompanions("fengsui_heg__weijie")
 lemin:addCompanions("heg__simaying")
