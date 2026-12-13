@@ -1060,10 +1060,12 @@ Fk:loadTranslationTable{
   ["$fengsui_heg__xuanke2"] = "言辞有度，是非自明，何须多言？",
   ["$fengsui_heg__xuanke3"] = "既欲论道，便请亮出高见。",
   ["$fengsui_heg__xuanke4"] = "虚妄之辞，一勘便知深浅。",
-  ["$fengsui_heg__xuanke5"] = "区区醉态，岂能乱我清兴？",
-  ["$fengsui_heg__xuanke6"] = "微澜不惊，拂衣复坐便是。",
-  ["$fengsui_heg__xuanke7"] = "衣尘轻拂，清酒犹自未倾。",
-  ["$fengsui_heg__xuanke8"] = "失仪至此，今日之宴，君且止步。",
+  ["fengsui_heg__huishang"] = "洄觞",
+  [":fengsui_heg__huishang"] = "锁定技，当你受到有来源的伤害后，你复原武将牌。若伤害来源横置状态与你不同，你摸两张牌且本回合不能成为其使用牌的目标。",
+  ["$fengsui_heg__huishang1"] = "区区醉态，岂能乱我清兴？",
+  ["$fengsui_heg__huishang2"] = "微澜不惊，拂衣复坐便是。",
+  ["$fengsui_heg__huishang3"] = "衣尘轻拂，清酒犹自未倾。",
+  ["$fengsui_heg__huishang4"] = "失仪至此，今日之宴，君且止步。",
   ["~fengsui_heg__peixia"] = "东海波恶，吾妹，勿念……",
 }
 
