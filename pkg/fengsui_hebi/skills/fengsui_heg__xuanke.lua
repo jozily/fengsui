@@ -1,5 +1,5 @@
 -- 玄刻：每回合限一次，当你成为其他角色使用牌的目标后，若你与其均有手牌，
--- 你可令你与其同时展示一张手牌，其中点数较大方横置。
+-- 你可令你与其同时展示一张手牌，其中点数较小方横置。
 local xuanke = fk.CreateSkill {
   name = "fengsui_heg__xuanke",
 }
@@ -48,9 +48,9 @@ xuanke:addEffect(fk.TargetConfirmed, {
     if player.dead or from.dead then return end
     local myNum = Fk:getCardById(myId).number
     local hisNum = Fk:getCardById(hisId).number
-    if myNum > hisNum then
+    if myNum < hisNum then
       player:setChainState(true)
-    elseif hisNum > myNum then
+    elseif hisNum < myNum then
       from:setChainState(true)
     end
   end,
