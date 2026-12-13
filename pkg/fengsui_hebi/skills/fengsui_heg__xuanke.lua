@@ -26,6 +26,7 @@ xuanke:addEffect(fk.TargetConfirmed, {
     local from = data.from
     -- 双方各秘密选一张手牌，随后同时展示
     local myCards = room:askToChooseCards(player, {
+      target = player,
       skill_name = self.name,
       flag = "h",
       min = 1,
@@ -35,6 +36,7 @@ xuanke:addEffect(fk.TargetConfirmed, {
     local hisCards = {}
     if from:isAlive() and not from:isKongcheng() then
       hisCards = room:askToChooseCards(from, {
+        target = from,
         skill_name = self.name,
         flag = "h",
         min = 1,
