@@ -1046,6 +1046,27 @@ Fk:loadTranslationTable{
   ["~fengsui_heg__hulie"] = "不曾想，竟死在蛮夷刀下！",
 }
 
+Fk:loadTranslationTable{
+  ["fengsui_heg__peixia"] = "裴遐",
+  ["#fengsui_heg__peixia"] = "清謇之矢",
+  ["designer:fengsui_heg__peixia"] = "",
+  ["illustrator:fengsui_heg__peixia"] = "",
+  ["cv:fengsui_heg__peixia"] = "暂无",
+  ["fengsui_heg__xuanke"] = "玄刻",
+  [":fengsui_heg__xuanke"] = "每回合限一次，当你成为其他角色使用牌的目标后，若你与其均有手牌，你可令你与其同时展示一张手牌，其中点数较大方横置。",
+  ["#fengsui_heg__xuanke-invoke"] = "玄刻：是否令你与 %dest 同时展示一张手牌，点数较大方横置？",
+  ["#fengsui_heg__xuanke-show"] = "玄刻：请选择一张手牌展示",
+  ["$fengsui_heg__xuanke1"] = "且停躁语，与君细剖毫厘。",
+  ["$fengsui_heg__xuanke2"] = "言辞有度，是非自明，何须多言？",
+  ["$fengsui_heg__xuanke3"] = "既欲论道，便请亮出高见。",
+  ["$fengsui_heg__xuanke4"] = "虚妄之辞，一勘便知深浅。",
+  ["$fengsui_heg__xuanke5"] = "区区醉态，岂能乱我清兴？",
+  ["$fengsui_heg__xuanke6"] = "微澜不惊，拂衣复坐便是。",
+  ["$fengsui_heg__xuanke7"] = "衣尘轻拂，清酒犹自未倾。",
+  ["$fengsui_heg__xuanke8"] = "失仪至此，今日之宴，君且止步。",
+  ["~fengsui_heg__peixia"] = "东海波恶，吾妹，勿念……",
+}
+
 
 Fk:loadTranslationTable{
   ["fengsui_heg__zuti"] = "祖逖",
