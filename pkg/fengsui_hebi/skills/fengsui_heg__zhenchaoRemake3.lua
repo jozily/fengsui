@@ -1,0 +1,49 @@
+-- 【震朝】上一版存档技能，不挂载任何武将，只留作版本回溯。
+-- 对应旧描述：每回合限一次，当有一名角色的判定牌生效前，你可以用牌堆底的牌替换之，
+-- 然后你获得牌堆底的牌并可以将一张牌置入牌堆底。
+local zhenchao = fk.CreateSkill { name = "fengsui_heg__zhenchaoRemake3" }
+
+local function available(self, player)
+  return player:hasSkill(self.name) and
+    player:usedSkillTimes(self.name, Player.HistoryTurn) == 0 and
+    #player.room.draw_pile > 0
+end
+
+local function putBottom(self, player)
+  local room = player.room
+  if player.dead or player:isNude() then return end
+  local cards = room:askToCards(player, {
+    min_num = 1, max_num = 1, include_equip = true, cancelable = true,
+    skill_name = self.name, prompt = "#fengsui_heg__zhenchaoRemake3-bottom",
+  })
+  if #cards > 0 then
+    room:moveCards {
+      ids = cards, from = player, toArea = Card.DrawPile,
+      drawPilePosition = -1, moveReason = fk.ReasonPut,
+      skillName = self.name, moveVisible = true,
+    }
+  end
+end
+
+zhenchao:addEffect(fk.AskForRetrial, {
+  can_trigger = function(self, _, target, player, data)
+    return target and data and data.card and available(self, player)
+  end,
+  on_cost = function(self, _, _, player)
+    return player.room:askToSkillInvoke(player, {
+      skill_name = self.name, prompt = "#fengsui_heg__zhenchaoRemake3",
+    })
+  end,
+  on_use = function(self, _, _, player, data)
+    local room = player.room
+    local id = room.draw_pile[#room.draw_pile]
+    if not id then return end
+    room:changeJudge {
+      card = Fk:getCardById(id), player = player, data = data,
+      skillName = self.name, exchange = true,
+    }
+    putBottom(self, player)
+  end,
+})
+
+return zhenchao
