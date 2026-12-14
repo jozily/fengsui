@@ -1,6 +1,6 @@
 local H = require "packages.fengsui.hegemony_util"
 local U = require "packages.fengsui.pkg.fengsui_hebi.util"
-local chaohua = fk.CreateSkill {name = "fengsui_heg__chaohua"}
+local chaohua = fk.CreateSkill {name = "fengsui_heg__chaohuaRemake2"}
 chaohua:addEffect("active", {
   card_num = 0, target_num = 1,
   can_use = function(self, player)
