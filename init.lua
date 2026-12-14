@@ -534,6 +534,9 @@ Fk:loadTranslationTable {
   ["fengsui_heg__zeyuRemake"] = translated_skill_name("fengsui_heg__zeyuRemake"),
   ["fengsui_heg__zhenchaoRemake"] = translated_skill_name("fengsui_heg__zhenchaoRemake"),
   ["fengsui_heg__zhenchaoRemake2"] = translated_skill_name("fengsui_heg__zhenchaoRemake2"),
+  ["fengsui_heg__zhenchaoRemake3"] = translated_skill_name("fengsui_heg__zhenchaoRemake3"),
+  ["fengsui_heg__tiaomuRemake"] = translated_skill_name("fengsui_heg__tiaomuRemake"),
+  ["fengsui_heg__kuiliRemake"] = translated_skill_name("fengsui_heg__kuiliRemake"),
   ["fengsui_heg__zhengchiRemake"] = translated_skill_name("fengsui_heg__zhengchiRemake"),
   ["fengsui_heg__zhouwangRemake"] = translated_skill_name("fengsui_heg__zhouwangRemake"),
 
