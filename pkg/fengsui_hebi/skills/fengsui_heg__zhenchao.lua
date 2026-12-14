@@ -1,6 +1,6 @@
--- 每回合限一次，当有一名角色的判定牌生效前，你可以用牌堆底的牌替换之，
--- 然后你获得被换下的牌并可以将一张牌置入牌堆底。
--- 改动前完整存档见 zhenchaoRemake2.lua。
+-- 每回合限一次，当一名同势力角色的判定牌生效前，你可以用牌堆底的牌替换之，
+-- 然后你获得牌堆底的牌并可以将一张牌置入牌堆底。
+-- 上一版存档见 zhenchaoRemake3.lua。
 local zhenchao = fk.CreateSkill { name = "fengsui_heg__zhenchao" }
 
 local function available(self, player)
@@ -27,7 +27,8 @@ end
 
 zhenchao:addEffect(fk.AskForRetrial, {
   can_trigger = function(self, _, target, player, data)
-    return target and data and data.card and available(self, player)
+    return target and data and data.card and available(self, player) and
+      target.kingdom == player.kingdom
   end,
   on_cost = function(self, _, _, player)
     return player.room:askToSkillInvoke(player, {
