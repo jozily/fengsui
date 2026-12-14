@@ -2,7 +2,7 @@ local H = require "packages.fengsui.hegemony_util"
 
 local shenqing = fk.CreateSkill { name = "fengsui_heg__shenqing" }
 
--- X = 场上所有角色持有的珠联璧合标记总数，至少为 1；
+-- X = 场上“珠联璧合”数量，至少为 1；
 -- 且至多为「同势力角色数」（与申情持有者同势力的存活角色数）。
 local function companionMarkCount(room)
   local n = 0
