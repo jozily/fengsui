@@ -1,5 +1,5 @@
 local H = require "packages.fengsui.hegemony_util"
-local qiju = fk.CreateSkill { name = "fengsui_heg__qiju", tags = { Skill.Limited } }
+local qiju = fk.CreateSkill { name = "fengsui_heg__qijuRemake2", tags = { Skill.Limited } }
 local function getOwner(room)
   if not room or not room.alive_players then return nil end
   return table.find(room.alive_players, function(p)
@@ -27,12 +27,12 @@ for _, user in ipairs(users) do
     local use = room:askToUseCard(user, {
       skill_name = qiju.name,
       pattern = "slash",
-      prompt = "#fengsui_heg__qiju-slash", cancelable = true,
+      prompt = "#fengsui_heg__qijuRemake2-slash", cancelable = true,
     })
     if use then
       room:useCard(use)
     end
-    room:setPlayerMark(user, "fengsui_heg__qiju-turn", 1)
+    room:setPlayerMark(user, "fengsui_heg__qijuRemake2-turn", 1)
   end
 end
 end}
@@ -42,20 +42,20 @@ qiju:addEffect("targetmod", {
   mod_target_filter = function(self, player, to_select, selected, card)
     local owner = getOwner(player.room)
     return owner and H.getGeneralsRevealedNum(player) == H.getGeneralsRevealedNum(owner) and
-      player:getMark("fengsui_heg__qiju-turn") == 0 and card and (card.name == "slash" or card.trueName == "slash") and
+      player:getMark("fengsui_heg__qijuRemake2-turn") == 0 and card and (card.name == "slash" or card.trueName == "slash") and
       H.getGeneralsRevealedNum(to_select) ~= H.getGeneralsRevealedNum(owner)
   end,
   bypass_times = function(self, player, skill, scope, card, to)
     local owner = getOwner(player.room)
     return owner and H.getGeneralsRevealedNum(player) == H.getGeneralsRevealedNum(owner) and
-      player:getMark("fengsui_heg__qiju-turn") == 0 and card and
+      player:getMark("fengsui_heg__qijuRemake2-turn") == 0 and card and
       (card.name == "slash" or card.trueName == "slash") and to and
       H.getGeneralsRevealedNum(to) ~= H.getGeneralsRevealedNum(owner)
   end,
   bypass_distances = function(self, player, skill, card, to)
     local owner = getOwner(player.room)
     return owner and H.getGeneralsRevealedNum(player) == H.getGeneralsRevealedNum(owner) and
-      player:getMark("fengsui_heg__qiju-turn") == 0 and card and
+      player:getMark("fengsui_heg__qijuRemake2-turn") == 0 and card and
       (card.name == "slash" or card.trueName == "slash") and to and
       H.getGeneralsRevealedNum(to) ~= H.getGeneralsRevealedNum(owner)
   end,
@@ -65,11 +65,11 @@ qiju:addEffect(fk.CardUseFinished, {
   can_trigger = function(self, _, target, player, data)
     local owner = getOwner(player.room)
     return owner and target == player and H.getGeneralsRevealedNum(player) == H.getGeneralsRevealedNum(owner) and
-      player:getMark("fengsui_heg__qiju-turn") == 0 and data and data.card and (data.card.name == "slash" or data.card.trueName == "slash") and
+      player:getMark("fengsui_heg__qijuRemake2-turn") == 0 and data and data.card and (data.card.name == "slash" or data.card.trueName == "slash") and
       table.find(data.tos or {}, function(p) return H.getGeneralsRevealedNum(p) ~= H.getGeneralsRevealedNum(owner) end) ~= nil
   end,
   on_use = function(self, _, _, player)
-    player.room:setPlayerMark(player, "fengsui_heg__qiju-turn", 1)
+    player.room:setPlayerMark(player, "fengsui_heg__qijuRemake2-turn", 1)
   end,
 })
 return qiju
