@@ -33,7 +33,7 @@ local songyi = General:new(extension, "fengsui_heg__songyi", "jin", 3)
 songyi:addSkills { "fengsui_heg__qinghuang", "fengsui_heg__pinliu" }
 
 local jin_yueguang = General:new(extension, "fengsui_heg__jinsister", "jin", 3, 3, General.Female)
-jin_yueguang:addSkills { "fengsui_heg__jiaosu", "fengsui_heg__yaoming", "fengsui_heg__chuguang" }
+jin_yueguang:addSkills { "fengsui_heg__yaomingmain", "fengsui_heg__yaomingdeputy", "fengsui_heg__chuguang" }
 
 local biyu = General:new(extension, "fengsui_heg__biyu", "jin", 3, 3, General.Female)
 biyu:addSkills { "fengsui_heg__qusheng", "fengsui_heg__jinshi" }
