@@ -174,30 +174,34 @@ function U.revealOneGeneral(target)
   return false
 end
 
--- 黜光的可见计数形如「黜光 1/3」：1 是本轮皎宿／曜暝发动次数，3 是失效边界
--- （当前同势力角色数）。失效判定另存一个不可见 mark，可见 mark 变成字符串后
--- invalidity_func 里的数值比较就会报错。
+-- 黜光的可见计数形如「黜光 1/3」：1 是本轮曜暝发动次数，3 是失效边界
+-- （当前同势力角色数）。失效不再用粘滞的不可见 mark，而是由技能 can_trigger
+-- 直接以「本轮发动次数 < 同势力角色数」判定：达到边界即本轮失效，-round 标记
+-- 在下一轮开始时自动清零重新放开。这样即使人数变化，也不会出现「次数未到却
+-- 被一次锁死」。
 local chuguangCount = "fengsui_heg__chuguang_count-round"
 local chuguangVisible = "@fengsui_heg__chuguang_disabled-round"
 local chuguangInvalid = "fengsui_heg__chuguang_invalid-round"
 U.chuguangInvalidMark = chuguangInvalid
 
+-- 同势力角色数（含自己），用于黜光的失效边界
+function U.getChuguangSameCount(player)
+  local n = 0
+  for _, p in ipairs(player.room.alive_players) do
+    if U.compareActualKingdom(player, p) then n = n + 1 end
+  end
+  return math.max(n, 1)
+end
+
 function U.refreshChuguangMark(player)
   local room = player.room
   local n = player:getMark(chuguangCount)
+  local m = U.getChuguangSameCount(player)
   if n <= 0 then
     room:setPlayerMark(player, chuguangVisible, 0)
-    room:setPlayerMark(player, chuguangInvalid, 0)
-    return
+  else
+    room:setPlayerMark(player, chuguangVisible, n .. "/" .. m)
   end
-  local m = #table.filter(room.alive_players, function(p)
-    return U.compareActualKingdom(player, p)
-  end)
-  room:setPlayerMark(player, chuguangVisible, n .. "/" .. m)
-  -- 次数一旦达到边界，皎宿／曜暝本轮内持续失效；之后同势力人数变化只更新
-  -- 显示的边界 M，不把已经失效的技能重新放开。
-  local invalid = player:getMark(chuguangInvalid) > 0 or n >= m
-  room:setPlayerMark(player, chuguangInvalid, invalid and 1 or 0)
 end
 
 -- 主副将易位走 changeHero，ChangeProperty 会把原武将的技能先 '-' 再 '+'；
