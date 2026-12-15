@@ -4,7 +4,12 @@ local gaofanResponse = fk.CreateSkill{
   name = "fengsui_heg__gaofan_response&",
 }
 
-local function responseCardName()
+-- 牌名在挂载阶段由 gaofan 固化进 responsename mark：核心在客户端点击之后、
+-- 服务端 handleUseCardReply 之前会清空 Fk.currentResponsePattern，故这里
+-- 优先从 mark 读取，仅在 mark 不存在时回退到 pattern（客户端预览用）。
+local function responseCardName(player)
+  local stored = player:getMark("fengsui_heg__gaofan_responsename")
+  if type(stored) == "string" and stored ~= "" then return stored end
   if not Fk.currentResponsePattern then return end
   local pattern = Exppattern:Parse(Fk.currentResponsePattern)
   return table.find(Fk:getAllCardNames("bt"), function(name)
@@ -16,14 +21,14 @@ end
 gaofanResponse:addEffect("viewas", {
   -- 必须声明 pattern：空串会被 Exppattern:Parse("") 解析成 0 个 matcher，
   -- 导致 skillButtonValidity 的 matchExp 恒为 false，响应按钮永远不亮。
-  -- 当前要响应的牌型由 responseCardName() 按 Fk.currentResponsePattern 动态决定，
+  -- 当前要响应的牌型由挂载时固化的 responsename mark 决定，
   -- 故这里用 "." 匹配任意响应牌型。
   pattern = ".",
   prompt = "#fengsui_heg__gaofan-response",
   card_filter = Util.FalseFunc,
   view_as = function(self, player, cards)
     if #cards > 0 then return end
-    local name = responseCardName()
+    local name = responseCardName(player)
     if not name then return end
     local card = Fk:cloneCard(name)
     card.skillName = "fengsui_heg__gaofan"
@@ -71,7 +76,7 @@ gaofanResponse:addEffect("viewas", {
   end,
   enabled_at_play = Util.FalseFunc,
   enabled_at_response = function(self, player)
-    return player:getMark("fengsui_heg__gaofan_owner") ~= 0 and responseCardName() ~= nil
+    return player:getMark("fengsui_heg__gaofan_owner") ~= 0 and responseCardName(player) ~= nil
   end,
 })
 
