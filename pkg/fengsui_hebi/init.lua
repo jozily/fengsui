@@ -1093,7 +1093,7 @@ Fk:loadTranslationTable{
   ["$fengsui_heg__jihu3"] = "金谷之富，敌国之奢，尔等岂能望其项背！",
   ["$fengsui_heg__jihu4"] = "斗富？哼，今日便教你知道，何为挥金如土！",
   ["~fengsui_heg__lianglvzhu"] = "君既为妾得罪……妾便以死谢君……",
-  ["~fengsui_heg__shichong"] = "奴辈利吾家财耳……安仁，白首同所归，竟成谶矣……",
+  ["~fengsui_heg__shichong"] = "金谷春深成泡影，千金散尽……终是一场空……",
 }
 
 
