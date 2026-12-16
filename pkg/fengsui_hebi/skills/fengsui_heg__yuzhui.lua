@@ -174,8 +174,10 @@ yuzhui:addEffect(fk.BeforePropertyChange, {
 Fk:loadTranslationTable {
   ["fengsui_heg__yuzhui"] = "玙坠",
   [":fengsui_heg__yuzhui"] = "当你进入濒死状态时，你可以移除此武将牌，令一名角色重铸所有牌并获得" ..
-    "<a href=':fengsui_heg__wangmeng'>惘梦</a>。当你即将失去此武将牌时，你可以令一名角色展示所有牌，" ..
-    "其重铸其中所有有同名牌的牌和牌名字数最大的牌。（失去包含变更、移除或与其他角色易位）",
+    "<a href=':fengsui_heg__wangmeng'>惘梦</a>。当你即将<a href=':fengsui_heg__lose'>失去</a>此武将牌时，你可以令一名角色展示所有牌，" ..
+    "其重铸其中所有有同名牌的牌和牌名字数最大的牌。",
+  ["fengsui_heg__lose"] = "失去",
+  [":fengsui_heg__lose"] = "包含变更、移除或与其他角色易位。",
   ["#fengsui_heg__yuzhui-choose"] = "玙坠：选择一名角色，令其重铸所有牌并获得“惘梦”",
   ["#fengsui_heg__yuzhui-show"] = "玙坠：选择一名角色展示其所有牌，重铸同名牌与牌名字数最大的牌",
 }
