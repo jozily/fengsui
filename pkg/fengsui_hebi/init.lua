@@ -1069,6 +1069,19 @@ Fk:loadTranslationTable{
   ["~fengsui_heg__peixia"] = "东海波恶，吾妹，勿念……",
 }
 
+Fk:loadTranslationTable{
+  ["fengsui_heg__lianglvzhu"] = "梁绿珠",
+  ["#fengsui_heg__lianglvzhu"] = "珠落琼楼",
+  ["designer:fengsui_heg__lianglvzhu"] = "",
+  ["illustrator:fengsui_heg__lianglvzhu"] = "",
+  ["cv:fengsui_heg__lianglvzhu"] = "暂无",
+  ["fengsui_heg__shichong"] = "石崇",
+  ["#fengsui_heg__shichong"] = "豪倾盈谷",
+  ["designer:fengsui_heg__shichong"] = "",
+  ["illustrator:fengsui_heg__shichong"] = "",
+  ["cv:fengsui_heg__shichong"] = "暂无",
+}
+
 
 Fk:loadTranslationTable{
   ["fengsui_heg__zuti"] = "祖逖",
