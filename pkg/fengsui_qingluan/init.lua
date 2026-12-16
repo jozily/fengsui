@@ -77,7 +77,7 @@ local peixia = General:new(extension, "fengsui_heg__peixia", "jin", 3)
 peixia:addSkills { "fengsui_heg__xuanke", "fengsui_heg__huishang" }
 
 local lianglvzhu = General:new(extension, "fengsui_heg__lianglvzhu", "jin", 3, 3, General.Female)
-lianglvzhu:addSkills { "fengsui_heg__yuzhui" }
+lianglvzhu:addSkills { "fengsui_heg__yuzhui", "fengsui_heg__wangmeng" }
 lianglvzhu:addCompanions("fengsui_heg__shichong")
 lianglvzhu:addCompanions("fengsui_heg__songyi")
 
