@@ -76,6 +76,16 @@ zhugelian:addSkills { "fengsui_heg__chaohua", "fengsui_heg__qiju" }
 local peixia = General:new(extension, "fengsui_heg__peixia", "jin", 3)
 peixia:addSkills { "fengsui_heg__xuanke", "fengsui_heg__huishang" }
 
+local lianglvzhu = General:new(extension, "fengsui_heg__lianglvzhu", "jin", 3, 3, General.Female)
+lianglvzhu:addSkills { "fengsui_heg__yuzhui" }
+lianglvzhu:addCompanions("fengsui_heg__shichong")
+lianglvzhu:addCompanions("fengsui_heg__songyi")
+
+local shichong = General:new(extension, "fengsui_heg__shichong", "jin", 4)
+shichong:addSkills { "fengsui_heg__jihu" }
+shichong:addCompanions("fengsui_heg__lianglvzhu")
+shichong:addCompanions("fengsui_heg__jiami")
+
 wangqian:addCompanions("fengsui_heg__weijie")
 lemin:addCompanions("heg__simaying")
 biyu:addCompanions("heg__simaliang")
@@ -83,6 +93,6 @@ xixuan:addCompanions("fengsui_heg__wangxizhi")
 wangxizhi:addCompanions("fengsui_heg__xixuan")
 zhugelian:addCompanions("heg__simazhou")
 
-assert(#extension.generals == 20, "fengsui_qingluan must register exactly 20 generals")
+assert(#extension.generals == 22, "fengsui_qingluan must register exactly 22 generals")
 
 return extension
