@@ -1080,6 +1080,20 @@ Fk:loadTranslationTable{
   ["designer:fengsui_heg__shichong"] = "",
   ["illustrator:fengsui_heg__shichong"] = "",
   ["cv:fengsui_heg__shichong"] = "暂无",
+  ["$fengsui_heg__yuzhui1"] = "既蒙君恩重，愿以死相酬！",
+  ["$fengsui_heg__yuzhui2"] = "宁作阶前碎玉，不承权贵之欢。",
+  ["$fengsui_heg__yuzhui3"] = "三斛明珠博知己，此身岂容他人折辱？",
+  ["$fengsui_heg__yuzhui4"] = "琼楼一跃，此后人间再无绿珠。",
+  ["$fengsui_heg__wangmeng1"] = "金谷春深，犹闻旧日玉笛声。",
+  ["$fengsui_heg__wangmeng2"] = "浮生若梦，唯愿长伴君侧，不问归期。",
+  ["$fengsui_heg__wangmeng3"] = "回廊深处，故人何处，徒留余音绕梁。",
+  ["$fengsui_heg__wangmeng4"] = "昔日繁华成泡影，一枕清梦入烟尘。",
+  ["$fengsui_heg__jihu1"] = "区区二尺珊瑚，也敢在石某面前炫耀？砸了便是！",
+  ["$fengsui_heg__jihu2"] = "莫惜千金碎，且看我库中三尺之奇！",
+  ["$fengsui_heg__jihu3"] = "金谷之富，敌国之奢，尔等岂能望其项背！",
+  ["$fengsui_heg__jihu4"] = "斗富？哼，今日便教你知道，何为挥金如土！",
+  ["~fengsui_heg__lianglvzhu"] = "君既为妾得罪……妾便以死谢君……",
+  ["~fengsui_heg__shichong"] = "奴辈利吾家财耳……安仁，白首同所归，竟成谶矣……",
 }
 
 
