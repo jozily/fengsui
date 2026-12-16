@@ -1088,6 +1088,12 @@ Fk:loadTranslationTable{
   ["$fengsui_heg__wangmeng2"] = "一梦相托，箫声起时，便是重逢之日。",
   ["$fengsui_heg__wangmeng3"] = "一梦酬君三斛珠，来生还作吹笛人。",
   ["$fengsui_heg__wangmeng4"] = "妾身去矣君珍重，魂魄长依金谷春。",
+
+  -- 绿珠本人发动惘梦时优先播专属语音（她自己的原版四句）；其他角色无专属，回退到上方通用赠言版。
+  ["$fengsui_heg__wangmeng_fengsui_heg__lianglvzhu1"] = "金谷春深，犹闻旧日玉笛声。",
+  ["$fengsui_heg__wangmeng_fengsui_heg__lianglvzhu2"] = "浮生若梦，唯愿长伴君侧，不问归期。",
+  ["$fengsui_heg__wangmeng_fengsui_heg__lianglvzhu3"] = "回廊深处，故人何处，徒留余音绕梁。",
+  ["$fengsui_heg__wangmeng_fengsui_heg__lianglvzhu4"] = "昔日繁华成泡影，一枕清梦入烟尘。",
   ["$fengsui_heg__jihu1"] = "区区二尺珊瑚，也敢在石某面前炫耀？砸了便是！",
   ["$fengsui_heg__jihu2"] = "莫惜千金碎，且看我库中三尺之奇！",
   ["$fengsui_heg__jihu3"] = "金谷之富，敌国之奢，尔等岂能望其项背！",
