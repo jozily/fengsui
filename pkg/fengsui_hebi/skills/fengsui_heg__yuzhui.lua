@@ -165,6 +165,10 @@ yuzhui:addEffect(fk.BeforePropertyChange, {
     else
       return false
     end
+    -- 明置暗将也会走 changeHero（anjiang -> 原暗置武将），但实际武将牌并未更换，不触发
+    local new_name = is_deputy and data.deputyGeneral or data.general
+    if not new_name or new_name == "" then return false end
+    if new_name == H.getActualGeneral(player, is_deputy) then return false end
     if not isYuzhuiGeneral(player, is_deputy) then return false end
     return hasCardTarget(player.room)
   end,
