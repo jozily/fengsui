@@ -34,7 +34,7 @@ local function askRecastDifferent(room, chooser, min_num, source, prompt, skill_
   if #reps < min_num then return nil end
   local ids = room:askToChooseCards(chooser, {
     target = chooser,
-    cards = reps,
+    flag = { card_data = { { "$Hand", reps } } },
     min = min_num,
     max = #reps,
     skill_name = skill_name,
@@ -67,7 +67,7 @@ local function chainChoice(room, chooser, source, need, skill_name, depth)
     local reps2 = categoryRepresentatives(chooser)
     local ids = room:askToChooseCards(chooser, {
       target = chooser,
-      cards = reps2,
+      flag = { card_data = { { "$Hand", reps2 } } },
       min = need,
       max = #reps2,
       skill_name = skill_name,
@@ -113,7 +113,7 @@ local function doJihu(self, event, target, player, data, mark_name)
   if #reps == 0 then return end
   local ids = room:askToChooseCards(player, {
     target = player,
-    cards = reps,
+    flag = { card_data = { { "$Hand", reps } } },
     min = 1,
     max = #reps,
     skill_name = self.name,
