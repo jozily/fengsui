@@ -306,4 +306,16 @@ function U.prohibitReveal(player, is_deputy, skill_name, duration, label_overrid
   room:addTableMark(player, "@fengsui_heg__ban_reveal" .. suffix, label)
 end
 
+-- 一次性禁止该角色明置主、副两张武将牌（参考邹氏“祸水”：本回合不能明置武将牌）。
+function U.prohibitRevealBoth(player, skill_name, duration, label_override)
+  if not player then return end
+  local suffix = "-" .. duration
+  local room = player.room
+  local mark = MarkEnum.RevealProhibited .. suffix
+  room:addTableMarkIfNeed(player, mark, "m")
+  room:addTableMarkIfNeed(player, mark, "d")
+  local label = label_override or (Fk:translate(skill_name) .. " 禁亮")
+  room:addTableMarkIfNeed(player, "@fengsui_heg__ban_reveal" .. suffix, label)
+end
+
 return U
