@@ -10,10 +10,10 @@ local jihu = fk.CreateSkill {
 local out_mark = "fengsui_heg__jihu_out-round"
 local in_mark = "fengsui_heg__jihu_in-round"
 
--- 手牌中的类别数（基本/锦囊/装备，最多 3 类）
+-- 手牌与装备区中的类别数（基本/锦囊/装备，最多 3 类）
 local function categoryCount(player)
   local seen, n = {}, 0
-  for _, id in ipairs(player:getCardIds("h")) do
+  for _, id in ipairs(player:getCardIds("he")) do
     local t = Fk:getCardById(id).type
     if not seen[t] then
       seen[t] = true
@@ -34,10 +34,10 @@ local function isDistinctCategory(ids)
   return true
 end
 
--- 展示 chooser 的全部手牌，令其选择至少 min_num 张、至多 max_num 张且类别各不相同的牌
+-- 展示 chooser 的全部手牌与装备区牌，令其选择至少 min_num 张、至多 max_num 张且类别各不相同的牌
 -- 若选了同类别多张，提示重选；取消或不可行返回 nil
 local function askDistinctCards(room, chooser, min_num, max_num, prompt, skill_name, cancelable)
-  local hand = chooser:getCardIds("h")
+  local hand = chooser:getCardIds("he")
   local cats = categoryCount(chooser)
   if cats < min_num or #hand < min_num then return nil end
   if not cancelable and #hand == min_num then
@@ -49,7 +49,7 @@ local function askDistinctCards(room, chooser, min_num, max_num, prompt, skill_n
   while true do
     local ids = room:askToChooseCards(chooser, {
       target = chooser,
-      flag = "h",
+      flag = "he",
       min = min_num,
       max = max_num,
       skill_name = skill_name,
