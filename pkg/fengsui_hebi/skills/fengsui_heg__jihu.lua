@@ -10,40 +10,56 @@ local jihu = fk.CreateSkill {
 local out_mark = "fengsui_heg__jihu_out-round"
 local in_mark = "fengsui_heg__jihu_in-round"
 
--- 从 player 手里挑出"类别各不相同"的一组牌的候选 id（每个类别至多取一张）
--- 返回按类别去重后的可选牌 id 表：{ basic = id, trick = id, equip = id }
-local function categoryRepresentatives(player)
-  local reps = {}
+-- 手牌中的类别数（基本/锦囊/装备，最多 3 类）
+local function categoryCount(player)
+  local seen, n = {}, 0
   for _, id in ipairs(player:getCardIds("h")) do
-    local card = Fk:getCardById(id)
-    if reps[card.type] == nil then
-      reps[card.type] = id
+    local t = Fk:getCardById(id).type
+    if not seen[t] then
+      seen[t] = true
+      n = n + 1
     end
   end
-  local ids = {}
-  for _, id in pairs(reps) do
-    table.insert(ids, id)
-  end
-  return ids
+  return n
 end
 
--- 递归询问一名角色重铸至少 min_num 张类别不同的牌
--- 返回实际重铸的牌数；不可行返回 nil
-local function askRecastDifferent(room, chooser, min_num, source, prompt, skill_name)
-  local reps = categoryRepresentatives(chooser)
-  if #reps < min_num then return nil end
-  local ids = room:askToChooseCards(chooser, {
-    target = chooser,
-    flag = { card_data = { { "$Hand", reps } } },
-    min = min_num,
-    max = #reps,
-    skill_name = skill_name,
-    prompt = prompt,
-    cancelable = false,
-  })
-  if #ids < min_num then return nil end
-  room:recastCard(ids, chooser, skill_name)
-  return #ids
+-- 所选的牌是否类别各不相同（每个类别至多一张）
+local function isDistinctCategory(ids)
+  local seen = {}
+  for _, id in ipairs(ids) do
+    local t = Fk:getCardById(id).type
+    if seen[t] then return false end
+    seen[t] = true
+  end
+  return true
+end
+
+-- 展示 chooser 的全部手牌，令其选择至少 min_num 张、至多 max_num 张且类别各不相同的牌
+-- 若选了同类别多张，提示重选；取消或不可行返回 nil
+local function askDistinctCards(room, chooser, min_num, max_num, prompt, skill_name, cancelable)
+  local hand = chooser:getCardIds("h")
+  local cats = categoryCount(chooser)
+  if cats < min_num or #hand < min_num then return nil end
+  if not cancelable and #hand == min_num then
+    if isDistinctCategory(hand) then return hand end
+    return nil
+  end
+  max_num = math.min(max_num or #hand, #hand)
+  local cur_prompt = prompt
+  while true do
+    local ids = room:askToChooseCards(chooser, {
+      target = chooser,
+      flag = "h",
+      min = min_num,
+      max = max_num,
+      skill_name = skill_name,
+      prompt = cur_prompt,
+      cancelable = cancelable,
+    })
+    if not ids or #ids < min_num then return nil end
+    if isDistinctCategory(ids) then return ids end
+    cur_prompt = "#fengsui_heg__jihu-distinct"
+  end
 end
 
 -- 链式选择：令 chooser 在"重铸至少 need 张"与"受 source 1 点伤害"间选择
@@ -51,9 +67,9 @@ local function chainChoice(room, chooser, source, need, skill_name, depth)
   if not chooser or not chooser:isAlive() then return end
   if depth > 20 then return end -- 防御性上限
 
-  local reps = categoryRepresentatives(chooser)
+  local cats = categoryCount(chooser)
   local choices = {}
-  if #reps >= need then
+  if cats >= need then
     table.insert(choices, "fengsui_heg__jihu_recast")
   end
   table.insert(choices, "fengsui_heg__jihu_damage")
@@ -64,17 +80,9 @@ local function chainChoice(room, chooser, source, need, skill_name, depth)
   })
 
   if choice == "fengsui_heg__jihu_recast" then
-    local reps2 = categoryRepresentatives(chooser)
-    local ids = room:askToChooseCards(chooser, {
-      target = chooser,
-      flag = { card_data = { { "$Hand", reps2 } } },
-      min = need,
-      max = #reps2,
-      skill_name = skill_name,
-      prompt = "#fengsui_heg__jihu-recast:::" .. need,
-      cancelable = false,
-    })
-    if #ids < need then return end
+    local ids = askDistinctCards(room, chooser, need, cats,
+      "#fengsui_heg__jihu-recast:::" .. need, skill_name, false)
+    if not ids then return end
     room:recastCard(ids, chooser, skill_name)
     local count = #ids
     if count < 3 then
@@ -107,20 +115,13 @@ end
 
 local function doJihu(self, event, target, player, data, mark_name)
   local room = player.room
-  room:addPlayerMark(player, mark_name, 1)
   -- 发起者先重铸至少一张类别不同的牌
-  local reps = categoryRepresentatives(player)
-  if #reps == 0 then return end
-  local ids = room:askToChooseCards(player, {
-    target = player,
-    flag = { card_data = { { "$Hand", reps } } },
-    min = 1,
-    max = #reps,
-    skill_name = self.name,
-    prompt = "#fengsui_heg__jihu-first",
-    cancelable = true,
-  })
-  if #ids == 0 then return end
+  local cats = categoryCount(player)
+  if cats == 0 then return end
+  local ids = askDistinctCards(room, player, 1, cats,
+    "#fengsui_heg__jihu-first", self.name, true)
+  if not ids then return end
+  room:addPlayerMark(player, mark_name, 1)
   room:recastCard(ids, player, self.name)
   local x = #ids
 
@@ -170,6 +171,7 @@ Fk:loadTranslationTable {
   ["#fengsui_heg__jihu-choose"] = "击瑚：选择一名角色做出选择",
   ["#fengsui_heg__jihu-choice"] = "击瑚：选择重铸至少 %arg 张类别不同的牌，或受到伤害",
   ["#fengsui_heg__jihu-recast"] = "击瑚：重铸至少 %arg 张类别不同的牌",
+  ["#fengsui_heg__jihu-distinct"] = "击瑚：所选牌的类别必须各不相同，请重新选择",
   ["#fengsui_heg__jihu-next"] = "击瑚：选择一名其他角色重复此选择",
   ["fengsui_heg__jihu_recast"] = "重铸类别不同的牌",
   ["fengsui_heg__jihu_damage"] = "受到伤害",
