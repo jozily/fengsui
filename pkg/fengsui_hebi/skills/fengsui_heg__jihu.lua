@@ -34,32 +34,28 @@ local function isDistinctCategory(ids)
   return true
 end
 
--- 展示 chooser 的全部手牌与装备区牌，令其选择至少 min_num 张、至多 max_num 张且类别各不相同的牌
--- 若选了同类别多张，提示重选；取消或不可行返回 nil
+-- 用带互斥过滤的选牌界面，令 chooser 从手牌与装备区中选至少 min_num 张、至多 max_num 张类别互斥的牌
+-- 同一类别选中一张后其余同类牌自动不可选；返回所选牌 id 表或 nil
 local function askDistinctCards(room, chooser, min_num, max_num, prompt, skill_name, cancelable)
-  local hand = chooser:getCardIds("he")
+  local cards = chooser:getCardIds("he")
   local cats = categoryCount(chooser)
-  if cats < min_num or #hand < min_num then return nil end
-  if not cancelable and #hand == min_num then
-    if isDistinctCategory(hand) then return hand end
-    return nil
-  end
-  max_num = math.min(max_num or #hand, #hand)
-  local cur_prompt = prompt
-  while true do
-    local ids = room:askToChooseCards(chooser, {
-      target = chooser,
-      flag = "he",
-      min = min_num,
-      max = max_num,
-      skill_name = skill_name,
-      prompt = cur_prompt,
-      cancelable = cancelable,
-    })
-    if not ids or #ids < min_num then return nil end
-    if isDistinctCategory(ids) then return ids end
-    cur_prompt = "#fengsui_heg__jihu-distinct"
-  end
+  if cats < min_num or #cards < min_num then return nil end
+  max_num = math.min(max_num or cats, cats, #cards)
+  if max_num < min_num then return nil end
+  room:setPlayerMark(chooser, "@@fengsui_heg__jihu_pick_min", min_num)
+  room:setPlayerMark(chooser, "@@fengsui_heg__jihu_pick_max", max_num)
+  local ok, ret = room:askToUseActiveSkill(chooser, {
+    skill_name = "fengsui_heg__jihu_pick",
+    prompt = prompt,
+    cancelable = cancelable,
+    extra_data = { skillName = skill_name },
+  })
+  room:setPlayerMark(chooser, "@@fengsui_heg__jihu_pick_min", 0)
+  room:setPlayerMark(chooser, "@@fengsui_heg__jihu_pick_max", 0)
+  if not ok or not ret or not ret.cards then return nil end
+  local ids = ret.cards
+  if #ids < min_num or not isDistinctCategory(ids) then return nil end
+  return ids
 end
 
 -- 链式选择：令 chooser 在"重铸至少 need 张"与"受 source 1 点伤害"间选择
@@ -171,7 +167,6 @@ Fk:loadTranslationTable {
   ["#fengsui_heg__jihu-choose"] = "击瑚：选择一名角色做出选择",
   ["#fengsui_heg__jihu-choice"] = "击瑚：选择重铸至少 %arg 张类别不同的牌，或受到伤害",
   ["#fengsui_heg__jihu-recast"] = "击瑚：重铸至少 %arg 张类别不同的牌",
-  ["#fengsui_heg__jihu-distinct"] = "击瑚：所选牌的类别必须各不相同，请重新选择",
   ["#fengsui_heg__jihu-next"] = "击瑚：选择一名其他角色重复此选择",
   ["fengsui_heg__jihu_recast"] = "重铸类别不同的牌",
   ["fengsui_heg__jihu_damage"] = "受到伤害",
