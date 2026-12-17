@@ -37,7 +37,8 @@ wangmeng:addEffect("active", {
   anim_type = "special",
   prompt = "#fengsui_heg__wangmeng",
   can_use = function(self, player)
-    return #buildSkillPool(player) > 0
+    return player:getMark("fengsui_heg__wangmeng-invalid-turn") == 0 and
+      #buildSkillPool(player) > 0
   end,
   on_use = function(self, room, effect)
     local player = effect.from
@@ -60,25 +61,42 @@ wangmeng:addEffect("active", {
     if not chosen or chosen == "" then return end
 
     local desc = Fk:translate(":" .. chosen)
-    local available = desc:find("易位", 1, true) or desc:find("变更副将", 1, true)
+    local invalid_after = not (desc:find("易位", 1, true) or desc:find("变更副将", 1, true))
 
-    -- 临时授予该技能，走引擎正常发动流程
-    room:handleAddLoseSkills(player, "+" .. chosen, nil, false)
-    if available then
-      room:askToUseActiveSkill(player, {
-        skill_name = chosen,
-        cancelable = true,
-        prompt = "#fengsui_heg__wangmeng-use:::" .. Fk:translate(chosen),
-      })
-    else
-      -- 描述不含易位/变更副将：此技能本回合失效，仅提示不实际发动
+    local skill = Fk.skills[chosen]
+    if not skill then return end
+
+    -- 临时授予该技能（无前缀，走引擎正常获得流程），再直接发动
+    room:handleAddLoseSkills(player, chosen, nil, false)
+    local ok, ret = room:askToUseActiveSkill(player, {
+      skill_name = chosen,
+      cancelable = true,
+      prompt = "#fengsui_heg__wangmeng-use:::" .. Fk:translate(chosen),
+    })
+    if ok and ret and skill:isInstanceOf(ViewAsSkill) and ret.cards and #ret.cards > 0 then
+      -- askToUseActiveSkill 对视作技只回传选牌与目标，需要自行生成转化牌并使用
+      local vcard = skill:viewAs(player, ret.cards)
+      if vcard then
+        pcall(function()
+          room:useCard({
+            from = player,
+            tos = ret.targets or {},
+            card = vcard,
+          })
+        end)
+      end
+    end
+    room:handleAddLoseSkills(player, "-" .. chosen, nil, false)
+
+    -- 所选技能描述不含“易位”或“变更副将”：惘梦本回合失效
+    if invalid_after then
+      room:setPlayerMark(player, "fengsui_heg__wangmeng-invalid-turn", 1)
       room:sendLog{
         type = "#WangmengInvalid",
         from = player.id,
         arg = chosen,
       }
     end
-    room:handleAddLoseSkills(player, "-" .. chosen, nil, false)
   end,
 })
 
@@ -88,7 +106,7 @@ Fk:loadTranslationTable {
   ["#fengsui_heg__wangmeng"] = "惘梦：从三个技能中选择一个发动",
   ["#fengsui_heg__wangmeng-choose"] = "惘梦：选择一个技能发动（含“易位”或“变更副将”的技能可正常发动）",
   ["#fengsui_heg__wangmeng-use"] = "惘梦：发动 %arg",
-  ["#WangmengInvalid"] = "%from 借来的技能不含“易位”或“变更副将”，于本回合失效",
+  ["#WangmengInvalid"] = "%from 所选技能描述不含“易位”或“变更副将”，“惘梦”本回合失效",
 }
 
 return wangmeng
