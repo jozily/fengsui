@@ -39,8 +39,8 @@ wangmeng:addEffect("active", {
   can_use = function(self, player)
     return #buildSkillPool(player) > 0
   end,
-  on_use = function(self, event, target, player, data)
-    local room = player.room
+  on_use = function(self, room, effect)
+    local player = effect.from
     local pool = buildSkillPool(player)
     if #pool == 0 then return end
     local picks = table.random(pool, math.min(3, #pool))
