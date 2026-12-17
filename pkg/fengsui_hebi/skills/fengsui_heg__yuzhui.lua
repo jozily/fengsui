@@ -53,7 +53,7 @@ yuzhui:addEffect(fk.EnterDying, {
       if #ids > 0 then
         room:recastCard(ids, to, yuzhui.name)
       end
-      room:handleAddLoseSkills(to, "+fengsui_heg__wangmeng", nil, false)
+      room:handleAddLoseSkills(to, "fengsui_heg__wangmeng", nil, false)
     end
   end,
 })
@@ -142,7 +142,18 @@ yuzhui:addEffect(H.GeneralRemoving, {
   anim_type = "control",
   can_trigger = function(self, event, target, player, data)
     if not (player:isAlive() and target == player) then return false end
-    if not isYuzhuiGeneral(player, data.isDeputy == true) then return false end
+    local is_dep
+    if type(data) == "table" then
+      if data.isDeputy ~= nil then
+        is_dep = data.isDeputy == true
+      elseif data.isMain ~= nil then
+        is_dep = not data.isMain
+      end
+    end
+    if is_dep == nil then
+      is_dep = U.getSkillPlace(player, yuzhui.name) == true
+    end
+    if not isYuzhuiGeneral(player, is_dep) then return false end
     return hasCardTarget(player.room)
   end,
   on_cost = lose_cost,
