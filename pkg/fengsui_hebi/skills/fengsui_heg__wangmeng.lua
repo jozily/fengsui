@@ -55,6 +55,7 @@ wangmeng:addEffect("active", {
       choices = choices,
       skill_name = wangmeng.name,
       prompt = "#fengsui_heg__wangmeng-choose",
+      detailed = true,
     })
     if not chosen or chosen == "" then return end
 
