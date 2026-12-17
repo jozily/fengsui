@@ -78,9 +78,10 @@ yuzhui:addEffect(fk.AfterDying, {
 
 -- "即将失去此武将牌"的第二段效果：令一名角色展示所有牌并重铸
 local function hasCardTarget(room)
-  return table.some(room.alive_players, function(p)
-    return #p:getCardIds("he") > 0
-  end)
+  for _, p in ipairs(room.alive_players) do
+    if #p:getCardIds("he") > 0 then return true end
+  end
+  return false
 end
 
 local lose_cost = function(self, event, target, player, data)
