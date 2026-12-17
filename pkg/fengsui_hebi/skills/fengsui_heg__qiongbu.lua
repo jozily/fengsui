@@ -4,18 +4,14 @@ local U = require "packages.fengsui.pkg.fengsui_hebi.util"
 local qiongbu = fk.CreateSkill { name = "fengsui_heg__qiongbu", tags = { Skill.Compulsory } }
 
 local function canTrigger(self, event, target, player, data)
-  return target and target:isAlive() and
-    player.room.current == player and player:hasShownSkill(qiongbu.name)
+  -- 不要求山遐武将牌已明置：自己回合先明置另一张武将牌、山遐牌仍暗置时也可触发。
+  return target ~= nil and target:isAlive() and player.room.current == player
 end
 
+-- 禁亮：该角色本回合两张武将牌均不能明置（参考邹氏“祸水”）。
 local function banReveal(p, skill_name)
   if not p or not p:isAlive() then return end
-  for _, is_deputy in ipairs({ false, true }) do
-    local general = is_deputy and p.deputyGeneral or p.general
-    if general ~= "anjiang" and not p:prohibitReveal(is_deputy) then
-      U.prohibitReveal(p, is_deputy, skill_name, "turn")
-    end
-  end
+  U.prohibitRevealBoth(p, skill_name, "turn")
 end
 
 local function hiddenNum(p)
@@ -38,8 +34,8 @@ for _, event in ipairs({ fk.GeneralRevealed, fk.GeneralHidden }) do
       elseif target:isAlive() then
         room:drawCards(target, 1, qiongbu.name)
       end
-      banReveal(player, qiongbu.name)
-      if target ~= player then banReveal(target, qiongbu.name) end
+      -- 只有明置或暗置武将牌的那一名角色本回合被禁亮（可以是山遐自己）。
+      if target:isAlive() then banReveal(target, qiongbu.name) end
       if target == player or not isHide or player.dead or not target:isAlive() then return end
       if target:getHandcardNum() <= player:getHandcardNum() then return end
       if hiddenNum(target) <= hiddenNum(player) then return end
