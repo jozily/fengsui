@@ -47,6 +47,33 @@ local function hasCompanionPair(target)
   return false
 end
 
+-- 选择至多两名角色：客户端选目标场景只为存活角色建立 Photo，已阵亡角色无法点亮，
+-- 因此改用勾选列表（askToChoices），使已阵亡角色也能被选择。
+local function askToPickPlayers(room, player, skill_name)
+  local labels, by_label = {}, {}
+  for _, p in ipairs(room.players) do
+    local key = p:isAlive() and "#fengsui_heg__dugui-pick" or "#fengsui_heg__dugui-pick-dead"
+    local label = key .. ":" .. p.id
+    table.insert(labels, label)
+    by_label[label] = p
+  end
+  local picked = room:askToChoices(player, {
+    choices = labels, min_num = 1, max_num = 2,
+    cancelable = false, skill_name = skill_name,
+    prompt = "#fengsui_heg__dugui-choose",
+  })
+  local ret = {}
+  for _, label in ipairs(picked or {}) do
+    local p = by_label[label]
+    if not p then
+      local id = tonumber(string.match(label, ":(%d+)$"))
+      p = id and room:getPlayerById(id)
+    end
+    if p then table.insert(ret, p) end
+  end
+  return ret
+end
+
 dugui:addEffect(fk.Damaged, {
   anim_type = "support",
   can_trigger = function(self, _, target, player)
@@ -57,11 +84,7 @@ dugui:addEffect(fk.Damaged, {
   end,
   on_use = function(self, event, _, player)
     local room = player.room
-    -- targets 用 room.players（含已阵亡角色）：亡者的武将牌仍可参与珠联璧合。
-    local tos = room:askToChoosePlayers(player, {
-      targets = room.players, min_num = 1, max_num = 2,
-      skill_name = self.name, prompt = "#fengsui_heg__dugui-choose", cancelable = false,
-    })
+    local tos = askToPickPlayers(room, player, self.name)
     if #tos == 0 then return end
     local paired = companionDraws(tos)
     -- 只有存活且真正摸到牌才算配对分支成立。若仅亡者自身主副将构成配对，
