@@ -52,6 +52,9 @@ cipao:addEffect("viewas", {
 })
 
 cipao:addEffect(fk.DamageCaused, {
+  -- 加伤是被动效果，静默发动：不给确认框。
+  on_cost = function(self) return true end,
+  mute = true,
   can_trigger = function(self, event, target, player, data)
     return target == player and data.card and table.contains(data.card.skillNames, cipao.name) and
       data.card:getMark(BONUS_MARK) > 0
