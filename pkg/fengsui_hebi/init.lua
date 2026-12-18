@@ -21,6 +21,8 @@ local liuchen = General:new(extension, "fengsui_heg__liuchen", "shu", 4, 4)
 liuchen:addSkills { "fengsui_heg__zhanjue", "fengsui_heg__lieying" }
 
 local cuizhi = General:new(extension, "fengsui_heg__cuizhi", "shu", 4, 4, General.Female)
+-- 显式再设一次，避免不同引擎版本的构造参数差异让性别回落为默认男性。
+cuizhi.gender = General.Female
 cuizhi:addSkills { "fengsui_heg__ranlv", "fengsui_heg__juexun" }
 
 local wangfuren = General:new(extension, "fengsui_heg__wangfuren", "wu", 3, 3, General.Female)
