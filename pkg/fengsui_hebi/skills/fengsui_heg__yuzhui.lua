@@ -1,7 +1,6 @@
--- 梁绿珠·玙坠
--- 1. 进入濒死状态时，可移除此武将牌，令一名角色重铸所有牌并获得"惘梦"。
--- 2. 当此武将牌即将失去时（移除 / 变更 / 与其他角色易位），可令一名角色展示所有牌，
---    其重铸其中所有有同名牌的牌和牌名字数最大的牌。
+-- 梁绿珠·玙坠（简化版）
+-- 1. 进入濒死状态时，可移除此武将牌，令一名角色获得"惘梦"。
+-- 2. 当此武将牌即将失去时（移除 / 变更 / 与其他角色易位），可令一名角色重铸所有牌。
 local H = require "packages.fengsui.hegemony_util"
 local U = require "packages.fengsui.pkg.fengsui_hebi.util"
 
@@ -47,12 +46,8 @@ yuzhui:addEffect(fk.EnterDying, {
     local to = cost.to
     room:setPlayerMark(player, remove_mark, 1)
     room:setPlayerMark(player, remove_place, cost.is_deputy and 2 or 1)
-    -- 令目标重铸所有牌，并获得"惘梦"
+    -- 令目标获得"惘梦"
     if to:isAlive() then
-      local ids = to:getCardIds("he")
-      if #ids > 0 then
-        room:recastCard(ids, to, yuzhui.name)
-      end
       room:handleAddLoseSkills(to, "fengsui_heg__wangmeng", nil, false)
     end
   end,
@@ -76,7 +71,7 @@ yuzhui:addEffect(fk.AfterDying, {
   end,
 })
 
--- "即将失去此武将牌"的第二段效果：令一名角色展示所有牌并重铸
+-- "即将失去此武将牌"的第二段效果：令一名角色重铸所有牌
 local function hasCardTarget(room)
   for _, p in ipairs(room.alive_players) do
     if #p:getCardIds("he") > 0 then return true end
@@ -108,33 +103,7 @@ local lose_use = function(self, event, target, player, data)
   if not to:isAlive() then return end
   local ids = to:getCardIds("he")
   if #ids == 0 then return end
-  room:showCards(ids, to)
-  -- 统计每个牌名出现的次数
-  local nameCount = {}
-  for _, id in ipairs(ids) do
-    local name = Fk:getCardById(id).name
-    nameCount[name] = (nameCount[name] or 0) + 1
-  end
-  local toRecast = {}
-  local maxLen = -1
-  for _, id in ipairs(ids) do
-    local card = Fk:getCardById(id)
-    if nameCount[card.name] >= 2 then
-      table.insertIfNeed(toRecast, id)
-    end
-    local len = utf8.len(Fk:translate(card.name)) or 0
-    if len > maxLen then maxLen = len end
-  end
-  for _, id in ipairs(ids) do
-    local card = Fk:getCardById(id)
-    local len = utf8.len(Fk:translate(card.name)) or 0
-    if len == maxLen then
-      table.insertIfNeed(toRecast, id)
-    end
-  end
-  if #toRecast > 0 then
-    room:recastCard(toRecast, to, yuzhui.name)
-  end
+  room:recastCard(ids, to, yuzhui.name)
 end
 
 -- 移除：走霸权 GeneralRemoving，技能仍在身上，普通 effect 即可
@@ -189,13 +158,13 @@ yuzhui:addEffect(fk.BeforePropertyChange, {
 
 Fk:loadTranslationTable {
   ["fengsui_heg__yuzhui"] = "玙坠",
-  [":fengsui_heg__yuzhui"] = "当你进入濒死状态时，你可以移除此武将牌，令一名角色重铸所有牌并获得" ..
-    "<a href=':fengsui_heg__wangmeng'>惘梦</a>。当你即将<a href=':fengsui_heg__lose'>失去</a>此武将牌时，你可以令一名角色展示所有牌，" ..
-    "其重铸其中所有有同名牌的牌和牌名字数最大的牌。",
+  [":fengsui_heg__yuzhui"] = "当你进入濒死状态时，你可以移除此武将牌，令一名角色获得" ..
+    "<a href=':fengsui_heg__wangmeng'>惘梦</a>。当你即将<a href=':fengsui_heg__lose'>失去</a>此武将牌时，" ..
+    "你可以令一名角色重铸所有牌。",
   ["fengsui_heg__lose"] = "失去",
   [":fengsui_heg__lose"] = "包含变更、移除或与其他角色易位。",
-  ["#fengsui_heg__yuzhui-choose"] = "玙坠：选择一名角色，令其重铸所有牌并获得“惘梦”",
-  ["#fengsui_heg__yuzhui-show"] = "玙坠：选择一名角色展示其所有牌，重铸同名牌与牌名字数最大的牌",
+  ["#fengsui_heg__yuzhui-choose"] = "玙坠：选择一名角色，令其获得“惘梦”",
+  ["#fengsui_heg__yuzhui-show"] = "玙坠：选择一名角色，令其重铸所有牌",
 }
 
 return yuzhui
