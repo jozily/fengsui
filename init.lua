@@ -1163,6 +1163,15 @@ local function overrideBianfurenGender()
   end
 end
 
+-- 崔芷（fengsui_heg__cuizhi）在部分旧包/缓存里被按默认男性注册，安装完成后统一纠正为女性。
+local function overrideCuizhiGender()
+  local g = Fk.generals and Fk.generals["fengsui_heg__cuizhi"]
+  if g and g.gender ~= General.Female then
+    g.gender = General.Female
+    fk.qInfo("[fengsui-overrides] fengsui_heg__cuizhi 性别已改为女性")
+  end
+end
+
 -- 官方陆抗〖恪守〗(ld__keshou) 回合开始刷新时读错标记名（写成 @keshou，
 -- 实际标记为 @ld__keshou），导致“下回合受到的伤害-1”永不生效。这里替换刷新分支。
 -- 注意：spec.on_refresh 装配为效果对象的 refresh 字段，必须替换 refresh。
@@ -1905,6 +1914,7 @@ local function runAllOverrides()
   overrideZhuanzhan()
   overrideKylinBowPrompt()
   overrideBianfurenGender()
+  overrideCuizhiGender()
   overrideLukangKeshou()
   overrideTianxiang()
   -- 华歆〖息兵〗官方代码本身正确，fengsui 的双方全明置门禁补丁已停用（2026-11-23）。
