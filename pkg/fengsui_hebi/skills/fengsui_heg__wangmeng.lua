@@ -1,112 +1,119 @@
--- 梁绿珠·惘梦
--- 出牌阶段，你可从三个描述中有"出牌阶段"且你武将牌上没有的技能中选择一个发动，
--- 若描述中不含有"易位"或"变更副将"，此技能本回合失效。
--- 技能池：当前环境所有国战武将（含官方 hegemony）现役挂载的技能。
+-- 梁绿珠·惘梦（简化版）
+-- 出牌阶段限一次，依次亮出剩余武将牌堆顶的武将牌直到出现带有"出牌阶段"技能的武将牌，
+-- 视为发动其一个"出牌阶段"技能，并将此武将牌置于剩余武将牌堆底。
 local wangmeng = fk.CreateSkill {
   name = "fengsui_heg__wangmeng",
 }
 
--- 收集所有国战武将现役技能（去重），只取"出牌阶段主动技"
-local function buildSkillPool(player)
-  local pool = {}
-  local seen = {}
-  for _, general in pairs(Fk.generals) do
-    local ok, names = pcall(function()
-      return general:getSkillNameList()
-    end)
-    if ok and names then
-      for _, name in ipairs(names) do
-        if not seen[name] then
-          seen[name] = true
-          local skel = Fk.skills[name]
-          if skel and not player:hasSkill(name, true, true) and
-            (skel:isInstanceOf(ActiveSkill) or skel:isInstanceOf(ViewAsSkill)) then
-            local desc = Fk:translate(":" .. name)
-            if desc:find("出牌阶段", 1, true) then
-              table.insert(pool, name)
-            end
-          end
-        end
+-- 某张武将牌上可由当前玩家发动的"出牌阶段"技能
+local function playPhaseSkills(player, generalName)
+  local ret = {}
+  local general = Fk.generals[generalName]
+  if not general then return ret end
+  local ok, names = pcall(function()
+    return general:getSkillNameList()
+  end)
+  if not ok or not names then return ret end
+  for _, name in ipairs(names) do
+    local skill = Fk.skills[name]
+    if skill and not player:hasSkill(name, true, true) then
+      local desc = Fk:translate(":" .. name) or ""
+      if desc:find("出牌阶段", 1, true) then
+        table.insert(ret, name)
       end
     end
   end
-  return pool
+  return ret
+end
+
+-- 从武将牌堆顶逐张亮出，直到找到带有"出牌阶段"技能的武将牌。
+-- 途中翻出的其他武将牌按原顺序放回牌堆顶；找到的那张已从牌堆取走，交由调用方处理。
+local function revealUntilPlayGeneral(player)
+  local room = player.room
+  local revealed = {}
+  while #(room.general_pile or {}) > 0 do
+    local g = room:getNGenerals(1, "top")[1]
+    if not g then break end
+    table.insert(revealed, g)
+    room:sendLog{ type = "#WangmengReveal", from = player.id, arg = Fk:translate(g) }
+    local skills = playPhaseSkills(player, g)
+    if #skills > 0 then
+      local rest = {}
+      for i = 1, #revealed - 1 do
+        table.insert(rest, revealed[i])
+      end
+      if #rest > 0 then room:returnToGeneralPile(rest, "top") end
+      return g, skills
+    end
+  end
+  if #revealed > 0 then room:returnToGeneralPile(revealed, "top") end
+  return nil
 end
 
 wangmeng:addEffect("active", {
   anim_type = "special",
   prompt = "#fengsui_heg__wangmeng",
   can_use = function(self, player)
-    return player:getMark("fengsui_heg__wangmeng-invalid-turn") == 0 and
-      #buildSkillPool(player) > 0
+    return #(player.room.general_pile or {}) > 0 and
+      player:usedSkillTimes(wangmeng.name, Player.HistoryPhase) == 0
   end,
   on_use = function(self, room, effect)
     local player = effect.from
-    local pool = buildSkillPool(player)
-    if #pool == 0 then return end
-    local picks = table.random(pool, math.min(3, #pool))
-    if type(picks) ~= "table" then picks = { picks } end
+    local generalName, skills = revealUntilPlayGeneral(player)
+    if not generalName or not skills or #skills == 0 then return end
 
-    -- 补一份中文名供选项展示
-    local choices = {}
-    for _, name in ipairs(picks) do
-      table.insert(choices, name)
+    local chosen
+    if #skills == 1 then
+      chosen = skills[1]
+    else
+      chosen = room:askToChoice(player, {
+        choices = skills,
+        skill_name = wangmeng.name,
+        prompt = "#fengsui_heg__wangmeng-choose",
+        detailed = true,
+      })
     end
-    local chosen = room:askToChoice(player, {
-      choices = choices,
-      skill_name = wangmeng.name,
-      prompt = "#fengsui_heg__wangmeng-choose",
-      detailed = true,
-    })
-    if not chosen or chosen == "" then return end
 
-    local desc = Fk:translate(":" .. chosen)
-    local invalid_after = not (desc:find("易位", 1, true) or desc:find("变更副将", 1, true))
-
-    local skill = Fk.skills[chosen]
-    if not skill then return end
-
-    -- 临时授予该技能（无前缀，走引擎正常获得流程），再直接发动
-    room:handleAddLoseSkills(player, chosen, nil, false)
-    local ok, ret = room:askToUseActiveSkill(player, {
-      skill_name = chosen,
-      cancelable = true,
-      prompt = "#fengsui_heg__wangmeng-use:::" .. Fk:translate(chosen),
-    })
-    if ok and ret and skill:isInstanceOf(ViewAsSkill) and ret.cards and #ret.cards > 0 then
-      -- askToUseActiveSkill 对视作技只回传选牌与目标，需要自行生成转化牌并使用
-      local vcard = skill:viewAs(player, ret.cards)
-      if vcard then
-        pcall(function()
-          room:useCard({
-            from = player,
-            tos = ret.targets or {},
-            card = vcard,
-          })
-        end)
+    if chosen and chosen ~= "" then
+      local skill = Fk.skills[chosen]
+      if skill then
+        -- 临时授予该技能（无前缀，走引擎正常获得流程），再直接发动
+        room:handleAddLoseSkills(player, chosen, nil, false)
+        local ok, ret = room:askToUseActiveSkill(player, {
+          skill_name = chosen,
+          cancelable = true,
+          prompt = "#fengsui_heg__wangmeng-use:::" .. (Fk:translate(chosen) or chosen),
+        })
+        if ok and ret and skill:isInstanceOf(ViewAsSkill) and ret.cards and #ret.cards > 0 then
+          -- askToUseActiveSkill 对视作技只回传选牌与目标，需要自行生成转化牌并使用
+          local vcard = skill:viewAs(player, ret.cards)
+          if vcard then
+            pcall(function()
+              room:useCard({
+                from = player,
+                tos = ret.targets or {},
+                card = vcard,
+              })
+            end)
+          end
+        end
+        room:handleAddLoseSkills(player, "-" .. chosen, nil, false)
       end
     end
-    room:handleAddLoseSkills(player, "-" .. chosen, nil, false)
 
-    -- 所选技能描述不含“易位”或“变更副将”：惘梦本回合失效
-    if invalid_after then
-      room:setPlayerMark(player, "fengsui_heg__wangmeng-invalid-turn", 1)
-      room:sendLog{
-        type = "#WangmengInvalid",
-        from = player.id,
-        arg = chosen,
-      }
-    end
+    -- 将此武将牌置于剩余武将牌堆底
+    room:returnToGeneralPile({ generalName }, "bottom")
   end,
 })
 
 Fk:loadTranslationTable {
   ["fengsui_heg__wangmeng"] = "惘梦",
-  [":fengsui_heg__wangmeng"] = "出牌阶段，你可从三个描述中有“出牌阶段”且你武将牌上没有的技能中选择一个发动，若描述中不含有“易位”或“变更副将”，此技能本回合失效。",
-  ["#fengsui_heg__wangmeng"] = "惘梦：从三个技能中选择一个发动",
-  ["#fengsui_heg__wangmeng-choose"] = "惘梦：选择一个技能发动（含“易位”或“变更副将”的技能可正常发动）",
+  [":fengsui_heg__wangmeng"] = "出牌阶段限一次，你可以依次亮出剩余武将牌堆顶的武将牌直至出现其上带有“出牌阶段”技能的武将牌，" ..
+    "然后你视为发动之，并将此武将牌置于剩余武将牌堆底。",
+  ["#fengsui_heg__wangmeng"] = "惘梦：亮出武将牌堆顶的武将牌直至出现带有“出牌阶段”技能的武将牌",
+  ["#fengsui_heg__wangmeng-choose"] = "惘梦：选择一个“出牌阶段”技能发动",
   ["#fengsui_heg__wangmeng-use"] = "惘梦：发动 %arg",
-  ["#WangmengInvalid"] = "%from 所选技能描述不含“易位”或“变更副将”，“惘梦”本回合失效",
+  ["#WangmengReveal"] = "%from 亮出了武将牌 %arg",
 }
 
 return wangmeng
