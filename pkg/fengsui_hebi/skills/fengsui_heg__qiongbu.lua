@@ -4,8 +4,11 @@ local U = require "packages.fengsui.pkg.fengsui_hebi.util"
 local qiongbu = fk.CreateSkill { name = "fengsui_heg__qiongbu", tags = { Skill.Compulsory } }
 
 local function canTrigger(self, event, target, player, data)
-  -- 不要求山遐武将牌已明置：自己回合先明置另一张武将牌、山遐牌仍暗置时也可触发。
-  return target ~= nil and target:isAlive() and player.room.current == player
+  -- player 在全局触发中会遍历所有角色，必须限定为已明置“穷逋”的当前回合角色，
+  -- 否则未选/未亮山遐时任一角色在自己回合明置武将牌都会误触发。
+  return target ~= nil and target:isAlive() and player:isAlive()
+    and player.room.current == player
+    and player:hasShownSkill(qiongbu.name)
 end
 
 -- 禁亮：该角色本回合两张武将牌均不能明置（参考邹氏“祸水”）。
