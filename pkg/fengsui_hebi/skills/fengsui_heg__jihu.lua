@@ -1,14 +1,13 @@
--- 石崇·击瑚
--- 每轮各限一次，当你受到或造成伤害后，你可以重铸至少一张类别不同的牌并令一名角色选择一项：
--- 1. 重铸至少X+1张类别不同的牌（X为上一名角色以此法重铸的牌数）；
--- 2. 受到来自你的一点伤害。
--- 若其选择1且重铸牌数小于3，其令一名其他角色重复此选择。
+-- 石崇·击瑚（简化版）
+-- 每回合限一次，当你受到或造成伤害后，你可以重铸X张类别不同的牌并令一名角色选择一项：
+-- 1. 重铸至少X+1张类别不同的牌；
+-- 2. 受到来自你的一点伤害，然后此技能本轮失效。
 local jihu = fk.CreateSkill {
   name = "fengsui_heg__jihu",
 }
 
-local out_mark = "fengsui_heg__jihu_out-round"
-local in_mark = "fengsui_heg__jihu_in-round"
+local used_mark = "fengsui_heg__jihu-used-turn"
+local invalid_mark = "@fengsui_heg__jihu-invalid-round"
 
 -- 手牌与装备区中的类别数（基本/锦囊/装备，最多 3 类）
 local function categoryCount(player)
@@ -58,10 +57,9 @@ local function askDistinctCards(room, chooser, min_num, max_num, prompt, skill_n
   return ids
 end
 
--- 链式选择：令 chooser 在"重铸至少 need 张"与"受 source 1 点伤害"间选择
-local function chainChoice(room, chooser, source, need, skill_name, depth)
+-- 令 chooser 在"重铸至少 need 张"与"受到 source 1 点伤害"间选择
+local function singleChoice(room, chooser, source, need, skill_name)
   if not chooser or not chooser:isAlive() then return end
-  if depth > 20 then return end -- 防御性上限
 
   local cats = categoryCount(chooser)
   local choices = {}
@@ -80,25 +78,6 @@ local function chainChoice(room, chooser, source, need, skill_name, depth)
       "#fengsui_heg__jihu-recast:::" .. need, skill_name, false)
     if not ids then return end
     room:recastCard(ids, chooser, skill_name)
-    local count = #ids
-    if count < 3 then
-      local others = table.filter(room.alive_players, function(p)
-        return p ~= chooser and p:isAlive()
-      end)
-      if #others > 0 then
-        local nxt = room:askToChoosePlayers(chooser, {
-          targets = others,
-          min_num = 1,
-          max_num = 1,
-          skill_name = skill_name,
-          prompt = "#fengsui_heg__jihu-next",
-          cancelable = true,
-        })
-        if #nxt > 0 then
-          chainChoice(room, nxt[1], source, count + 1, skill_name, depth + 1)
-        end
-      end
-    end
   else
     room:damage{
       from = source,
@@ -106,10 +85,14 @@ local function chainChoice(room, chooser, source, need, skill_name, depth)
       damage = 1,
       skillName = skill_name,
     }
+    -- 受到伤害后，此技能本轮失效
+    if source then
+      room:setPlayerMark(source, invalid_mark, 1)
+    end
   end
 end
 
-local function doJihu(self, event, target, player, data, mark_name)
+local function doJihu(self, event, target, player, data)
   local room = player.room
   -- 发起者先重铸至少一张类别不同的牌
   local cats = categoryCount(player)
@@ -117,7 +100,7 @@ local function doJihu(self, event, target, player, data, mark_name)
   local ids = askDistinctCards(room, player, 1, cats,
     "#fengsui_heg__jihu-first", self.name, true)
   if not ids then return end
-  room:addPlayerMark(player, mark_name, 1)
+  room:addPlayerMark(player, used_mark, 1)
   room:recastCard(ids, player, self.name)
   local x = #ids
 
@@ -134,7 +117,7 @@ local function doJihu(self, event, target, player, data, mark_name)
     cancelable = true,
   })
   if #tos > 0 then
-    chainChoice(room, tos[1], player, x + 1, self.name, 1)
+    singleChoice(room, tos[1], player, x + 1, self.name)
   end
 end
 
@@ -142,10 +125,10 @@ jihu:addEffect(fk.Damaged, {
   anim_type = "offensive",
   can_trigger = function(self, event, target, player, data)
     return target == player and player:hasSkill(jihu.name) and
-      player:getMark(in_mark) == 0 and player:isAlive()
+      player:getMark(used_mark) == 0 and player:getMark(invalid_mark) == 0 and player:isAlive()
   end,
   on_use = function(self, event, target, player, data)
-    doJihu(self, event, target, player, data, in_mark)
+    doJihu(self, event, target, player, data)
   end,
 })
 
@@ -153,25 +136,24 @@ jihu:addEffect(fk.Damage, {
   anim_type = "offensive",
   can_trigger = function(self, event, target, player, data)
     return target == player and player:hasSkill(jihu.name) and
-      player:getMark(out_mark) == 0 and player:isAlive()
+      player:getMark(used_mark) == 0 and player:getMark(invalid_mark) == 0 and player:isAlive()
   end,
   on_use = function(self, event, target, player, data)
-    doJihu(self, event, target, player, data, out_mark)
+    doJihu(self, event, target, player, data)
   end,
 })
 
 Fk:loadTranslationTable {
   ["fengsui_heg__jihu"] = "击瑚",
-  [":fengsui_heg__jihu"] = "每轮各限一次，当你受到或造成伤害后，你可以重铸至少一张类别不同的牌并令一名角色选择一项：1.重铸至少X+1张类别不同的牌（X为上一名角色以此法重铸的牌数）；2.受到来自你的一点伤害。若其选择1且重铸牌数小于3，其令一名其他角色重复此选择。",
-  ["#fengsui_heg__jihu-first"] = "击瑚：重铸至少一张类别不同的牌",
+  [":fengsui_heg__jihu"] = "每回合限一次，当你受到或造成伤害后，你可以重铸X张类别不同的牌并令一名角色选择一项：" ..
+    "1.重铸至少X+1张类别不同的牌；2.受到来自你的一点伤害然后此技能本轮失效。",
+  ["#fengsui_heg__jihu-first"] = "击瑚：重铸X张类别不同的牌",
   ["#fengsui_heg__jihu-choose"] = "击瑚：选择一名角色做出选择",
   ["#fengsui_heg__jihu-choice"] = "击瑚：选择重铸至少 %arg 张类别不同的牌，或受到伤害",
   ["#fengsui_heg__jihu-recast"] = "击瑚：重铸至少 %arg 张类别不同的牌",
-  ["#fengsui_heg__jihu-next"] = "击瑚：选择一名其他角色重复此选择",
   ["fengsui_heg__jihu_recast"] = "重铸类别不同的牌",
   ["fengsui_heg__jihu_damage"] = "受到伤害",
-  ["@fengsui_heg__jihu_out-round"] = "击瑚（造成）",
-  ["@fengsui_heg__jihu_in-round"] = "击瑚（受到）",
+  ["@fengsui_heg__jihu-invalid-round"] = "击瑚失效",
 }
 
 return jihu
