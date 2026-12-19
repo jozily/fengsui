@@ -1340,7 +1340,7 @@ Fk:loadTranslationTable{
 
 Fk:loadTranslationTable{
   ["fengsui_heg__peitiao"] = "裴迢",
-  ["#fengsui_heg__peitiao"] = "沦波渡客",
+  ["#fengsui_heg__peitiao"] = "沧波渡客",
   ["designer:fengsui_heg__peitiao"] = "公冶长风",
   ["illustrator:fengsui_heg__peitiao"] = "官方",
   ["cv:fengsui_heg__peitiao"] = "暂无",
