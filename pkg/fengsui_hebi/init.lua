@@ -221,7 +221,7 @@ Fk:loadTranslationTable{
   ["fengsui_heg__lingzhi_damage"] = "获得展示牌，然后受到1点伤害",
   ["#fengsui_heg__lingzhi-give"] = "凌志：请选择要交出的牌",
   ["fengsui_heg__ruluo"] = "入洛",
-  [":fengsui_heg__ruluo"] = "出牌阶段开始时，你可以摸你已明置武将牌数张牌并展示所有手牌，若其中基本牌数量大于/小于锦囊牌，你于本轮内获得“黠策“/”奇策“。",
+  [":fengsui_heg__ruluo"] = "出牌阶段开始时，你可以摸你已明置武将牌数张牌并展示所有手牌，若其中基本牌数量大于/小于锦囊牌，你于本轮内获得“黠策”/“奇策”。",
   ["#fengsui_heg__ruluo-invoke"] = "入洛：是否发动？",
   ["@fengsui_heg__ruluo-round"] = "入洛：",
   ["$fengsui_heg__lingzhi1"] = "司马齐王怙恶不悛，吾必以文伐之！",
