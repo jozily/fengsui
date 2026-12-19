@@ -148,6 +148,7 @@ Fk:loadTranslationTable{
   ["fengsui_toaru"] = "学园都市",
   ["fengsui_toaru__heg"] = "学园都市",
   ["fengsui_toaru__heg__frenda"] = "芙兰达",
+  ["#fengsui_toaru__heg__frenda"] = "炸弹妹",
   ["fengsui_toaru__heg__shokuhou"] = "食蜂操祈",
   ["fengsui_toaru__heg__misaka"] = "御坂美琴",
   ["fengsui_toaru__heg__shirai"] = "白井黑子",
