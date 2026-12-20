@@ -2154,7 +2154,7 @@ Fk:loadTranslationTable{
   ["#fengsui_heg__pingjian-other"] = "评鉴：请选择另一张要移去的访客",
   ["fengsui_heg__pingjian_remove_used"] = "移去发动技能的访客并摸牌",
   ["fengsui_heg__pingjian_remove_other"] = "移去另一张访客",
-  [":fengsui_heg__pingjian"] = "你可以于相应合法时机发动“访客”武将牌上的一个非标签技与描述中不含有“暗置此武将牌”的技能，然后选择一项：1.移去该“访客”并摸一张牌（同势力改为两张）；2.移去另一张“访客”。",
+  [":fengsui_heg__pingjian"] = "你可以于相应合法时机发动“访客”武将牌上的一个非标签技或描述中不含有“暗置此武将牌”的技能，然后选择一项：1.移去该“访客”并摸一张牌（同势力改为两张）；2.移去另一张“访客”。",
   ["$fengsui_heg__yingmen1"] = "德高者，须以礼待之！",
   ["$fengsui_heg__yingmen2"] = "吾好核论乡党，长于明析臧否。",
   ["$fengsui_heg__pingjian1"] = "君清平之奸贼，乱世之英雄。",
