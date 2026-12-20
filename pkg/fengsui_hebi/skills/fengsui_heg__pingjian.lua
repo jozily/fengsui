@@ -18,11 +18,11 @@ end
 
 local function skillMatchesXushaoPlace(player, skillName)
   local skill = Fk.skills[skillName]
-  local isDeputy = getXushaoPlace(player)
-  if not skill or isDeputy == nil then return false end
+  if not skill then return false end
   if FU.isGeneralStateSkill(skill) then return false end
-  return not (skill:hasTag(Skill.MainPlace) and isDeputy) and
-    not (skill:hasTag(Skill.DeputyPlace) and not isDeputy)
+  -- 新版评鉴：可发动的访客技能描述不能含"暗置此武将牌"。
+  local desc = Fk:translate(":" .. skillName) or ""
+  return not desc:find("暗置此武将牌", 1, true)
 end
 
 local function chooseVisitor(player, choices, prompt)
@@ -42,8 +42,7 @@ end
 
 local function visitorProvidesSkill(player, generalName, skillName)
   local general = Fk.generals[generalName]
-  return general and general.kingdom ~= "wild" and general.kingdom ~= "fengsui_neutral_old" and
-    general.kingdom ~= "fengsui_neutral" and table.contains(general:getSkillNameList(), skillName) and
+  return general and table.contains(general:getSkillNameList(), skillName) and
     skillMatchesXushaoPlace(player, skillName)
 end
 
@@ -159,9 +158,10 @@ s:addTest(function(room, me)
   FkTest.runInRoom(function()
     room:changeHero(me, XUSHAO, false, false, true, false, false)
   end)
-  lu.assertFalse(skillMatchesXushaoPlace(me, "fengsui_heg__yinbing"))
   lu.assertTrue(skillMatchesXushaoPlace(me, "fengsui_heg__jianhe"))
   lu.assertTrue(skillMatchesXushaoPlace(me, "fengsui_heg__yuandao"))
+  lu.assertFalse(skillMatchesXushaoPlace(me, "fengsui_heg__fuzhu"))
+  lu.assertFalse(skillMatchesXushaoPlace(me, "fengsui_heg__xianwan"))
 end)
 
 return s
