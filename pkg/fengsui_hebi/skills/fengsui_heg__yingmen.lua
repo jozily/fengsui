@@ -27,8 +27,8 @@ local function xushaoRevealed(player)
 end
 
 local function allowedVisitor(general)
-  return general and general.kingdom ~= "wild" and general.kingdom ~= "fengsui_neutral_old" and
-    general.kingdom ~= "fengsui_neutral"
+  -- 新版盈门：访客只需势力各不相同，不再排除野心家与中立者。
+  return general ~= nil
 end
 
 local function collectShownGenerals(room)
@@ -45,9 +45,9 @@ local function eligibleSkill(skill, isDeputy)
   -- 访客技能只提供非标签技（锁定技/限定技/觉醒技/主公技等不灌入）。
   if H.isTaggedSkill(skill) then return false end
   if FU.isGeneralStateSkill(skill) then return false end
-  if isDeputy == nil then return false end
-  if skill:hasTag(Skill.MainPlace) and isDeputy then return false end
-  if skill:hasTag(Skill.DeputyPlace) and not isDeputy then return false end
+  -- 新版评鉴：描述含"暗置此武将牌"的技能不灌入（发动会暗置许劭自身、清空访客）。
+  local desc = Fk:translate(":" .. skill.name) or ""
+  if desc:find("暗置此武将牌", 1, true) then return false end
   return true
 end
 
@@ -236,10 +236,12 @@ s:addTest(function(room, me)
   lu.assertFalse(eligibleSkill(Fk.skills["fengsui_heg__yinbing"], false))
   lu.assertFalse(eligibleSkill(Fk.skills["fengsui_heg__yinbing"], true))
   lu.assertFalse(eligibleSkill(Fk.skills["fengsui_heg__baoguo"], false))
-  -- 主将技/副将技位置标签保留原匹配逻辑。
+  -- 新版：主副将位置不再限制；描述含"暗置此武将牌"的技能不灌入。
   lu.assertTrue(eligibleSkill(Fk.skills["fengsui_heg__jianhe"], false))
-  lu.assertFalse(eligibleSkill(Fk.skills["fengsui_heg__jianhe"], true))
+  lu.assertTrue(eligibleSkill(Fk.skills["fengsui_heg__jianhe"], true))
   lu.assertTrue(eligibleSkill(Fk.skills["fengsui_heg__yuandao"], false))
+  lu.assertFalse(eligibleSkill(Fk.skills["fengsui_heg__fuzhu"], false))
+  lu.assertFalse(eligibleSkill(Fk.skills["fengsui_heg__xianwan"], false))
 
   local translations = require "packages.fengsui.pkg.fengsui_liwu.option_translations"
   for key in pairs(translations) do
