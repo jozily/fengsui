@@ -108,7 +108,7 @@ wangmeng:addEffect("active", {
 
 Fk:loadTranslationTable {
   ["fengsui_heg__wangmeng"] = "惘梦",
-  [":fengsui_heg__wangmeng"] = "出牌阶段限一次，你可以依次亮出剩余武将牌堆顶的武将牌直至出现其上描述带有“出牌阶段”的技能，" ..
+  [":fengsui_heg__wangmeng"] = "出牌阶段限一次，你可以依次亮出剩余武将牌堆顶的武将牌直至其上出现描述带有“出牌阶段”的技能，" ..
     "然后你视为发动其中一个并将此武将牌置于剩余武将牌堆底。",
   ["#fengsui_heg__wangmeng"] = "惘梦：亮出武将牌堆顶的武将牌直至出现带有“出牌阶段”技能的武将牌",
   ["#fengsui_heg__wangmeng-choose"] = "惘梦：选择一个“出牌阶段”技能发动",
