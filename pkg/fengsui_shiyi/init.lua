@@ -97,9 +97,9 @@ Fk:loadTranslationTable{
   ["fengsui_heg__xinxianying"] = "辛宪英",
   ["fengsui_heg__xiahoushi"] = "夏侯涓",
   ["#fengsui_heg__xiahoushi"] = "柴结缘起",
-  ["designer:fengsui_heg__xiahoushi"] = "公冶长风",
+  ["designer:fengsui_heg__xiahoushi"] = "官方",
   ["illustrator:fengsui_heg__xiahoushi"] = "官方",
-  ["cv:fengsui_heg__xiahoushi"] = "暂无",
+  ["cv:fengsui_heg__xiahoushi"] = "官方",
   ["fengsui_heg__qiaoshi"] = "樵拾",
   [":fengsui_heg__qiaoshi"] = "当有角色受到属性伤害后，你可以与其各摸一张牌，若其势力与你相同，其可以<a href='heg__hebi'>合璧</a>。",
   ["fengsui_heg__xinmai"] = "薪脉",
@@ -119,7 +119,7 @@ Fk:loadTranslationTable{
 
   ["fengsui_heg__guotu"] = "郭图",
   ["#fengsui_heg__guotu"] = "凶臣",
-  ["illustrator:fengsui_heg__guotu"] = "厦门塔普",
+  ["illustrator:fengsui_heg__guotu"] = "官方",
   ["$fengsui_heg__qushi1"] = "将军天人之姿，可令四海归心。",
   ["$fengsui_heg__qushi2"] = "小小锦上之花，难表一腔敬意。",
   ["$fengsui_heg__weijieskill1"] = "败战之罪在你，休要多言！",
@@ -128,7 +128,7 @@ Fk:loadTranslationTable{
 
   ["fengsui_heg__sunluban"] = "孙鲁班",
   ["#fengsui_heg__sunluban"] = "为虎作伥",
-  ["illustrator:fengsui_heg__sunluban"] = "鬼画府",
+  ["illustrator:fengsui_heg__sunluban"] = "官方",
   ["$fengsui_heg__zenhui1"] = "我的好妹妹，来世莫要生于帝王家。",
   ["$fengsui_heg__zenhui2"] = "至尊有诏，不从长公主旨，斩！",
   ["$fengsui_heg__jiaojin1"] = "恩情惩刑，皆是本公主的赏赐。",
@@ -137,7 +137,7 @@ Fk:loadTranslationTable{
 
   ["fengsui_heg__wangyi"] = "王异",
   ["#fengsui_heg__wangyi"] = "决意的巾帼",
-  ["illustrator:fengsui_heg__wangyi"] = "zoo",
+  ["illustrator:fengsui_heg__wangyi"] = "官方",
   ["$fengsui_heg__zhenlie1"] = "素颜风吹胭脂折，巾帼红妆贞烈战！",
   ["$fengsui_heg__zhenlie2"] = "贞洁烈志，与城共守。",
   ["$fengsui_heg__miji1"] = "共勉卒勋，不可顺逆转之意。",
