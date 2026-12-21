@@ -32,7 +32,8 @@ local function revealUntilPlayGeneral(player)
   local room = player.room
   local revealed = {}
   while #(room.general_pile or {}) > 0 do
-    local g = room:getNGenerals(1, "top")[1]
+    local gs = room:getNGenerals(1, "top")
+    local g = gs and gs[1]
     if not g then break end
     table.insert(revealed, g)
     room:sendLog{ type = "#WangmengReveal", from = player.id, arg = Fk:translate(g) }
@@ -54,8 +55,7 @@ wangmeng:addEffect("active", {
   anim_type = "special",
   prompt = "#fengsui_heg__wangmeng",
   can_use = function(self, player)
-    return #(player.room.general_pile or {}) > 0 and
-      player:usedSkillTimes(wangmeng.name, Player.HistoryPhase) == 0
+    return player:usedSkillTimes(wangmeng.name, Player.HistoryPhase) == 0
   end,
   on_use = function(self, room, effect)
     local player = effect.from
@@ -109,7 +109,9 @@ wangmeng:addEffect("active", {
 Fk:loadTranslationTable {
   ["fengsui_heg__wangmeng"] = "惘梦",
   [":fengsui_heg__wangmeng"] = "出牌阶段限一次，你可以依次亮出剩余武将牌堆顶的武将牌直至其上出现描述带有“出牌阶段”的技能，" ..
+
     "然后你视为发动其中一个并将此武将牌置于剩余武将牌堆底。",
+
   ["#fengsui_heg__wangmeng"] = "惘梦：亮出武将牌堆顶的武将牌直至出现带有“出牌阶段”技能的武将牌",
   ["#fengsui_heg__wangmeng-choose"] = "惘梦：选择一个“出牌阶段”技能发动",
   ["#fengsui_heg__wangmeng-use"] = "惘梦：发动 %arg",
