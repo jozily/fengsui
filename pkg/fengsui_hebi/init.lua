@@ -1444,7 +1444,7 @@ Fk:loadTranslationTable{
 
 Fk:loadTranslationTable{
   ["fengsui_heg__jiabao"] = "贾褒",
-  ["#fengsui_heg__jiabao"] = "临川之蛊",
+  ["#fengsui_heg__jiabao"] = "饲蛊的寄情客",
   ["designer:fengsui_heg__jiabao"] = "官方",
   ["illustrator:fengsui_heg__jiabao"] = "官方",
   ["cv:fengsui_heg__jiabao"] = "官方",
