@@ -452,6 +452,8 @@ Fk:loadTranslationTable{
   [":fengsui_heg__fenshuang"] = "出牌阶段限一次，若你的武将牌均明置，你可以暗置一张武将牌，令一名攻击范围内含有你的角色对你造成1点伤害，然后本轮下一次你需执行的军令改为由其执行。",
   ["fengsui_heg__yingmian"] = "盈面",
   [":fengsui_heg__yingmian"] = "当你受到伤害后，你可以对一名角色发起军令，若此军令未被执行，你获得其一张牌，否则执行者摸两张牌。",
+  ["fengsui_heg__yingmianRemake2"] = "盈面",
+  [":fengsui_heg__yingmianRemake2"] = "当你受到伤害后，你可以明置一张武将牌并对一名角色发起军令，若此军令未被执行，你获得其一张牌，否则执行者摸两张牌。",
     ["$fengsui_heg__fenshuang1"] = "清商裂云，诸君，可曾闻此仙乐？",
   ["$fengsui_heg__fenshuang2"] = "此身作琴轸，愿奏九霄声。",
     ["$fengsui_heg__fenshuang3"] = "北园宴未歇，妾骨续冰弦。",
@@ -1086,6 +1088,9 @@ Fk:loadTranslationTable{
   ["$fengsui_heg__yuzhui2"] = "宁作阶前碎玉，不承权贵之欢。",
   ["$fengsui_heg__yuzhui3"] = "三斛明珠博知己，此身岂容他人折辱？",
   ["$fengsui_heg__yuzhui4"] = "琼楼一跃，此后人间再无绿珠。",
+
+  ["fengsui_heg__wangmengRemake2"] = "惘梦",
+  [":fengsui_heg__wangmengRemake2"] = "出牌阶段限一次，你可以依次亮出剩余武将牌堆顶的武将牌直至其上出现描述带有“出牌阶段”的技能，然后你视为发动其中一个并将此武将牌置于剩余武将牌堆底。",
   ["$fengsui_heg__wangmeng1"] = "此笛授汝，金谷旧声，今仍回响不绝。",
   ["$fengsui_heg__wangmeng2"] = "一梦相托，箫声起时，便是重逢之日。",
   ["$fengsui_heg__wangmeng3"] = "一梦酬君三斛珠，来生还作吹笛人。",
