@@ -1,0 +1,122 @@
+-- 梁绿珠·惘梦 原版存档（Remake2，2026-12-24 改版前）
+-- 梁绿珠·惘梦（简化版）
+-- 出牌阶段限一次，依次亮出剩余武将牌堆顶的武将牌直到出现带有"出牌阶段"技能的武将牌，
+-- 视为发动其一个"出牌阶段"技能，并将此武将牌置于剩余武将牌堆底。
+local wangmeng = fk.CreateSkill {
+  name = "fengsui_heg__wangmengRemake2",
+}
+
+-- 某张武将牌上可由当前玩家发动的"出牌阶段"技能
+local function playPhaseSkills(player, generalName)
+  local ret = {}
+  local general = Fk.generals[generalName]
+  if not general then return ret end
+  local ok, names = pcall(function()
+    return general:getSkillNameList()
+  end)
+  if not ok or not names then return ret end
+  for _, name in ipairs(names) do
+    local skill = Fk.skills[name]
+    if skill and not player:hasSkill(name, true, true) then
+      local desc = Fk:translate(":" .. name) or ""
+      if desc:find("出牌阶段", 1, true) then
+        table.insert(ret, name)
+      end
+    end
+  end
+  return ret
+end
+
+-- 从武将牌堆顶逐张亮出，直到找到带有"出牌阶段"技能的武将牌。
+-- 途中翻出的其他武将牌按原顺序放回牌堆顶；找到的那张已从牌堆取走，交由调用方处理。
+local function revealUntilPlayGeneral(player)
+  local room = player.room
+  local revealed = {}
+  while #(room.general_pile or {}) > 0 do
+    local gs = room:getNGenerals(1, "top")
+    local g = gs and gs[1]
+    if not g then break end
+    table.insert(revealed, g)
+    room:sendLog{ type = "#WangmengReveal", from = player.id, arg = Fk:translate(g) }
+    local skills = playPhaseSkills(player, g)
+    if #skills > 0 then
+      local rest = {}
+      for i = 1, #revealed - 1 do
+        table.insert(rest, revealed[i])
+      end
+      if #rest > 0 then room:returnToGeneralPile(rest, "top") end
+      return g, skills
+    end
+  end
+  if #revealed > 0 then room:returnToGeneralPile(revealed, "top") end
+  return nil
+end
+
+wangmeng:addEffect("active", {
+  anim_type = "special",
+  prompt = "#fengsui_heg__wangmengRemake2",
+  can_use = function(self, player)
+    return player:usedSkillTimes(wangmeng.name, Player.HistoryPhase) == 0
+  end,
+  on_use = function(self, room, effect)
+    local player = effect.from
+    local generalName, skills = revealUntilPlayGeneral(player)
+    if not generalName or not skills or #skills == 0 then return end
+
+    local chosen
+    if #skills == 1 then
+      chosen = skills[1]
+    else
+      chosen = room:askToChoice(player, {
+        choices = skills,
+        skill_name = wangmeng.name,
+        prompt = "#fengsui_heg__wangmengRemake2-choose",
+        detailed = true,
+      })
+    end
+
+    if chosen and chosen ~= "" then
+      local skill = Fk.skills[chosen]
+      if skill then
+        -- 临时授予该技能（无前缀，走引擎正常获得流程），再直接发动
+        room:handleAddLoseSkills(player, chosen, nil, false)
+        local ok, ret = room:askToUseActiveSkill(player, {
+          skill_name = chosen,
+          cancelable = true,
+          prompt = "#fengsui_heg__wangmengRemake2-use:::" .. (Fk:translate(chosen) or chosen),
+        })
+        if ok and ret and skill:isInstanceOf(ViewAsSkill) and ret.cards and #ret.cards > 0 then
+          -- askToUseActiveSkill 对视作技只回传选牌与目标，需要自行生成转化牌并使用
+          local vcard = skill:viewAs(player, ret.cards)
+          if vcard then
+            pcall(function()
+              room:useCard({
+                from = player,
+                tos = ret.targets or {},
+                card = vcard,
+              })
+            end)
+          end
+        end
+        room:handleAddLoseSkills(player, "-" .. chosen, nil, false)
+      end
+    end
+
+    -- 将此武将牌置于剩余武将牌堆底
+    room:returnToGeneralPile({ generalName }, "bottom")
+  end,
+})
+
+Fk:loadTranslationTable {
+  ["fengsui_heg__wangmengRemake2"] = "惘梦",
+  [":fengsui_heg__wangmengRemake2"] = "出牌阶段限一次，你可以依次亮出剩余武将牌堆顶的武将牌直至其上出现描述带有“出牌阶段”的技能，" ..
+
+    "然后你视为发动其中一个并将此武将牌置于剩余武将牌堆底。",
+
+  ["#fengsui_heg__wangmengRemake2"] = "惘梦：亮出武将牌堆顶的武将牌直至出现带有“出牌阶段”技能的武将牌",
+  ["#fengsui_heg__wangmengRemake2-choose"] = "惘梦：选择一个“出牌阶段”技能发动",
+  ["#fengsui_heg__wangmengRemake2-use"] = "惘梦：发动 %arg",
+  ["#WangmengReveal"] = "%from 亮出了武将牌 %arg",
+}
+
+return wangmeng
