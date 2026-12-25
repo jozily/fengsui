@@ -5,6 +5,23 @@ local wangmeng = fk.CreateSkill {
   name = "fengsui_heg__wangmeng",
 }
 
+-- 本局惘梦每次发动已切过的武将牌，之后发动一律剔除，不再重复亮出
+local REVEALED_TAG = "fengsui_heg__wangmeng_revealed"
+
+local function getRevealedSet(room)
+  return room:getTag(REVEALED_TAG) or {}
+end
+
+local function markRevealed(room, names)
+  local used = getRevealedSet(room)
+  for _, n in ipairs(names) do
+    if n and n ~= "" and n ~= "anjiang" then
+      used[n] = true
+    end
+  end
+  room:setTag(REVEALED_TAG, used)
+end
+
 -- 某张武将牌上可由当前玩家发动的"出牌阶段限X次"技能
 local function playPhaseSkills(player, generalName)
   local ret = {}
@@ -45,32 +62,38 @@ local function playSwitchAnimation(room, names, found)
   room:delay(math.min(1600, 380 + #names * 280))
 end
 
--- 从武将牌堆顶逐张亮出，直到找到带有"出牌阶段限X次"技能的武将牌。
+-- 从武将牌堆顶逐张亮出，跳过此前已切过的武将牌，
+-- 直到找到带有"出牌阶段限X次"技能的武将牌。
 -- 途中翻出的其他武将牌按原顺序放回牌堆顶；找到的那张已从牌堆取走，交由调用方处理。
 local function revealUntilPlayGeneral(player)
   local room = player.room
+  local used = getRevealedSet(room)
   local revealed = {}
+  local passback = {}
   while #(room.general_pile or {}) > 0 do
     local gs = room:getNGenerals(1, "top")
     local g = gs and gs[1]
     if not g then break end
-    table.insert(revealed, g)
-    room:sendLog{ type = "#WangmengReveal", from = player.id, arg = Fk:translate(g) }
-    local skills = playPhaseSkills(player, g)
-    if #skills > 0 then
-      playSwitchAnimation(room, revealed, true)
-      local rest = {}
-      for i = 1, #revealed - 1 do
-        table.insert(rest, revealed[i])
+    if used[g] then
+      table.insert(passback, g)
+    else
+      table.insert(revealed, g)
+      room:sendLog{ type = "#WangmengReveal", from = player.id, arg = Fk:translate(g) }
+      local skills = playPhaseSkills(player, g)
+      if #skills > 0 then
+        playSwitchAnimation(room, revealed, true)
+        markRevealed(room, revealed)
+        if #passback > 0 then room:returnToGeneralPile(passback, "top") end
+        return g, skills
       end
-      if #rest > 0 then room:returnToGeneralPile(rest, "top") end
-      return g, skills
+      table.insert(passback, g)
     end
   end
   if #revealed > 0 then
     playSwitchAnimation(room, revealed, false)
-    room:returnToGeneralPile(revealed, "top")
+    markRevealed(room, revealed)
   end
+  if #passback > 0 then room:returnToGeneralPile(passback, "top") end
   return nil
 end
 
