@@ -41,7 +41,7 @@ biyu:addSkills { "fengsui_heg__qusheng", "fengsui_heg__jinshi" }
 local xixuan = General:new(extension, "fengsui_heg__xixuan", "jin", 3, 3, General.Female)
 xixuan:addSkills { "fengsui_heg__nizi", "fengsui_heg__buge" }
 
-local wangxizhi = General:new(extension, "fengsui_heg__wangxizhi", "jin", 4)
+local wangxizhi = General:new(extension, "fengsui_heg__wangxizhi", "jin", 3)
 wangxizhi:addSkills { "fengsui_heg__fuyang", "fengsui_heg__zhuiji", "fengsui_heg__tishi" }
 
 local wenqiao = General:new(extension, "fengsui_heg__wenqiao", "jin", 4)
