@@ -1,6 +1,6 @@
 -- 梁绿珠·惘梦
 -- 出牌阶段限一次，依次亮出剩余武将牌堆顶的武将牌直到出现描述带有"出牌阶段限X次"技能的武将牌，
--- 视为发动其一个"出牌阶段限X次"技能，并将此武将牌置于剩余武将牌堆底。
+-- 视为发动其一个"出牌阶段限X次"技能，并将此流程中亮出的所有武将牌置于剩余武将牌堆底。
 local wangmeng = fk.CreateSkill {
   name = "fengsui_heg__wangmeng",
 }
@@ -64,7 +64,8 @@ end
 
 -- 从武将牌堆顶逐张亮出，跳过此前已切过的武将牌，
 -- 直到找到带有"出牌阶段限X次"技能的武将牌。
--- 途中翻出的其他武将牌按原顺序放回牌堆顶；找到的那张已从牌堆取走，交由调用方处理。
+-- 途中因已切过而跳过的武将牌按原顺序放回牌堆顶；
+-- 此流程中亮出的所有武将牌（含命中的那张）统一置于剩余武将牌堆底。
 local function revealUntilPlayGeneral(player)
   local room = player.room
   local used = getRevealedSet(room)
@@ -84,6 +85,7 @@ local function revealUntilPlayGeneral(player)
         playSwitchAnimation(room, revealed, true)
         markRevealed(room, revealed)
         if #passback > 0 then room:returnToGeneralPile(passback, "top") end
+        room:returnToGeneralPile(revealed, "bottom")
         return g, skills
       end
       table.insert(passback, g)
@@ -94,6 +96,7 @@ local function revealUntilPlayGeneral(player)
     markRevealed(room, revealed)
   end
   if #passback > 0 then room:returnToGeneralPile(passback, "top") end
+  if #revealed > 0 then room:returnToGeneralPile(revealed, "bottom") end
   return nil
 end
 
@@ -105,8 +108,8 @@ wangmeng:addEffect("active", {
   end,
   on_use = function(self, room, effect)
     local player = effect.from
-    local generalName, skills = revealUntilPlayGeneral(player)
-    if not generalName or not skills or #skills == 0 then return end
+    local _, skills = revealUntilPlayGeneral(player)
+    if not skills or #skills == 0 then return end
 
     local chosen
     if #skills == 1 then
@@ -147,8 +150,6 @@ wangmeng:addEffect("active", {
       end
     end
 
-    -- 将此武将牌置于剩余武将牌堆底
-    room:returnToGeneralPile({ generalName }, "bottom")
   end,
 })
 
@@ -156,7 +157,7 @@ Fk:loadTranslationTable {
   ["fengsui_heg__wangmeng"] = "惘梦",
   [":fengsui_heg__wangmeng"] = "出牌阶段限一次，你可以依次亮出剩余武将牌堆顶的武将牌直至其上出现描述带有“出牌阶段限X次”的技能，" ..
 
-    "然后你视为发动其中一个并将此武将牌置于剩余武将牌堆底。",
+    "然后你视为发动其中一个并将此流程中亮出的所有武将牌置于剩余武将牌堆底。",
 
   ["#fengsui_heg__wangmeng"] = "惘梦：亮出武将牌堆顶的武将牌直至出现带有“出牌阶段限X次”技能的武将牌",
   ["#fengsui_heg__wangmeng-choose"] = "惘梦：选择一个“出牌阶段限X次”技能发动",
