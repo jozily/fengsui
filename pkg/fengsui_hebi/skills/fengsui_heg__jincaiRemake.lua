@@ -1,80 +1,58 @@
 local H = require "packages.fengsui.hegemony_util"
+local U = require "packages.fengsui.pkg.fengsui_hebi.util"
+local jincai = fk.CreateSkill { name = "fengsui_heg__jincaiRemake" }
 
-local jincai = fk.CreateSkill{
-  name = "fengsui_heg__jincaiRemake",
-}
-
-local damage_sources_mark = "fengsui_heg__jincaiRemake_damage_sources-round"
-
-jincai:addEffect(fk.CardUseFinished, {
+jincai:addEffect(fk.TargetConfirmed, {
   anim_type = "control",
-  can_trigger = function(self, event, target, player, data)
-    return target == player and player:hasSkill(jincai.name) and
-      player:usedSkillTimes(jincai.name, Player.HistoryRound) == 0 and
-      data.card.color == Card.Red and
-      (data.card.type == Card.TypeBasic or data.card:isCommonTrick())
+  can_trigger = function(self, _, target, player, data)
+    return target and target == player and data and data.from and
+      data.card and data.card.color == Card.Red and
+      (data.card.type == Card.TypeBasic or data.card:isCommonTrick()) and
+      H.allGeneralsRevealed(data.from) and
+      player:hasSkill(self.name) and player:usedSkillTimes(self.name, Player.HistoryRound) == 0
   end,
   on_cost = function(self, event, target, player, data)
-    local chosen = player.room:askToChoosePlayers(player, {
-      min_num = 1,
-      max_num = 1,
-      targets = player.room.alive_players,
-      skill_name = jincai.name,
-      prompt = "#fengsui_heg__jincaiRemake-choose",
-      cancelable = true,
+    return player.room:askToSkillInvoke(player, {
+      skill_name = self.name,
+      prompt = data.from == player and "#fengsui_heg__jincaiRemake-invoke-self" or
+        ("#fengsui_heg__jincaiRemake-invoke::" .. data.from.id),
     })
-    if #chosen > 0 then
-      event:setCostData(self, { to = chosen[1] })
-      return true
-    end
   end,
-  on_use = function(self, event, target, player, data)
+  on_use = function(self, _, target, player, data)
     local room = player.room
-    local to = event:getCostData(self).to
-    local all_choices = { "fengsui_heg__jincaiRemake_draw", "fengsui_heg__jincaiRemake_red" }
-    local choices = { "fengsui_heg__jincaiRemake_red" }
-    if H.allGeneralsRevealed(to) then
-      table.insert(choices, 1, "fengsui_heg__jincaiRemake_draw")
+    local user = data.from
+    -- 使用者武将牌均明置是发动前提；若询问期间状态发生变化，退化为「此牌对你无效」
+    if not H.allGeneralsRevealed(user) then
+      data:setNullified(player)
+      return
     end
-    local choice = room:askToChoice(to, {
-      choices = choices,
-      all_choices = all_choices,
-      skill_name = jincai.name,
+    local choice = room:askToChoice(user, {
+      choices = { "fengsui_heg__jincaiRemake_hide", "fengsui_heg__jincaiRemake_nullify" },
+      skill_name = self.name,
       prompt = "#fengsui_heg__jincaiRemake-choice::" .. player.id,
     })
-    if choice == "fengsui_heg__jincaiRemake_draw" then
-      to:drawCards(2, jincai.name)
-      if to:isAlive() then
-        H.doHideGeneral(room, to, to, jincai.name)
-      end
-      room:addTableMarkIfNeed(player, damage_sources_mark, to.id)
+    if choice == "fengsui_heg__jincaiRemake_hide" then
+      local place = room:askToChoice(user, {
+        choices = { "fengsui_heg__jincaiRemake_main", "fengsui_heg__jincaiRemake_deputy" },
+        skill_name = self.name, prompt = "#fengsui_heg__jincaiRemake-place",
+      })
+      user:hideGeneral(place == "fengsui_heg__jincaiRemake_deputy")
+      U.prohibitReveal(user, place == "fengsui_heg__jincaiRemake_deputy", self.name, "turn")
+      room:obtainCard(player, data.card, true, fk.ReasonPrey, player, self.name)
     else
-      room:setPlayerMark(to, "fengsui_heg__jincaiRemake_red-turn", 1)
+      data:setNullified(player)
     end
   end,
 })
 
-jincai:addEffect(fk.DamageInflicted, {
-  global = true,
-  is_delay_effect = true,
-  can_trigger = function(self, event, target, player, data)
-    return target == player and data.from and
-      table.contains(player:getTableMark(damage_sources_mark), data.from.id)
-  end,
-  on_use = function(self, event, target, player, data)
-    data:changeDamage(-1)
-    local sources = player:getTableMark(damage_sources_mark)
-    table.removeOne(sources, data.from.id)
-    player.room:setPlayerMark(player, damage_sources_mark, #sources > 0 and sources or 0)
-  end,
-})
-
-jincai:addEffect("prohibit", {
-  global = true,
-  prohibit_use = function(self, player, card)
-    return player:getMark("fengsui_heg__jincaiRemake_red-turn") > 0 and
-      card and card.color == Card.Red
-  end,
-})
+Fk:loadTranslationTable{
+  ["#fengsui_heg__jincaiRemake-invoke"] = "矜才：是否令 %dest 选择一项？",
+  ["#fengsui_heg__jincaiRemake-invoke-self"] = "矜才：是否发动？",
+  ["fengsui_heg__jincaiRemake_hide"] = "暗置一张武将牌且本回合无法明置，然后令矜才拥有者获得此牌",
+  ["fengsui_heg__jincaiRemake_nullify"] = "令此牌对矜才拥有者无效",
+  ["fengsui_heg__jincaiRemake_main"] = "暗置主将",
+  ["fengsui_heg__jincaiRemake_deputy"] = "暗置副将",
+  ["#fengsui_heg__jincaiRemake-place"] = "矜才：选择暗置的武将牌",
+}
 
 return jincai
