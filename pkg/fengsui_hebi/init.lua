@@ -835,7 +835,7 @@ Fk:loadTranslationTable{
   ["fengsui_heg__jincaiRemake"] = "矜才",
   ["fengsui_heg__jincai"] = "矜才",
   [":fengsui_heg__jincaiRemake"] = "每轮限一次，当你成为一张红色基本牌或普通锦囊牌的目标后，若使用者武将牌均明置，你可以令其选择一项：1.暗置一张武将牌且本回合无法明置，然后你获得此牌；2.令此牌对你无效。",
-  [":fengsui_heg__jincai"] = "锁定技，当你成为红色非装备牌的目标后，若使用者武将牌均明置，其需暗置一张武将牌且本回合无法明置，否则此牌对你无效。",
+  [":fengsui_heg__jincai"] = "锁定技，当你成为红色非装备牌的目标时，若使用者武将牌均明置，其需暗置一张武将牌且本回合无法明置，否则此牌对你无效。",
   ["#fengsui_heg__jincaiRemake-choose"] = "矜才：选择一名角色令其选择一项",
   ["#fengsui_heg__jincai-choose"] = "矜才：选择一名角色令其选择一项",
   ["#fengsui_heg__jincaiRemake-choice"] = "矜才：请选择一项（技能发动者为 %dest）",
