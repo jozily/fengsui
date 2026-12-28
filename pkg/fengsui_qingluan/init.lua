@@ -93,6 +93,83 @@ xixuan:addCompanions("fengsui_heg__wangxizhi")
 wangxizhi:addCompanions("fengsui_heg__xixuan")
 zhugelian:addCompanions("heg__simazhou")
 
-assert(#extension.generals == 22, "fengsui_qingluan must register exactly 22 generals")
+
+local jiawu = General:new(extension, "fengsui_heg__jiawu", "jin", 3, 3, General.Female)
+jiawu:addCompanions( "fengsui_heg__hanshou")
+jiawu:addSkills { "fengsui_heg__huaixiang", "fengsui_heg__liusu" }
+
+local hanshou = General(extension, "fengsui_heg__hanshou", "jin", 3)
+hanshou:addCompanions("fengsui_heg__jiawu")
+hanshou:addSkills { "fengsui_heg__yuyuan", "fengsui_heg__ruxiang" }
+
+assert(#extension.generals == 24, "fengsui_qingluan must register exactly 24 generals")
+
+
+Fk:loadTranslationTable{
+  ["fengsui_heg__jiawu"] = "贾午",
+  ["#fengsui_heg__jiawu"] = "情梦归尘",
+  ["designer:fengsui_heg__jiawu"] = "官方",
+  ["illustrator:fengsui_heg__jiawu"] = "官方",
+  ["cv:fengsui_heg__jiawu"] = "官方",
+  ["fengsui_heg__huaixiang"] = "怀香",
+  [":fengsui_heg__huaixiang"] = "同势力角色的回合内每种类别限一次，当有牌不因使用或打出而进入弃牌堆后，你可以令一名确定势力的其他角色本回合视为未确定势力并获得其中一张。",
+  ["fengsui_heg__huaixiangRemake3"] = "怀香",
+  [":fengsui_heg__huaixiangRemake3"] = "同势力角色的回合内每种类别限一次，当有牌不因使用或打出而进入弃牌堆后，你可以令一名确定势力的角色本回合视为未确定势力并获得其中一张。",
+  ["#fengsui_heg__huaixiang-card"] = "怀香：选择一张本次进入弃牌堆且本回合未获得过类别的牌",
+  ["#fengsui_heg__huaixiang-target"] = "怀香：令一名其他确定势力的角色本回合视为未确定势力",
+  ["#fengsui_heg__huaixiangRemake3-card"] = "怀香：选择一张本次进入弃牌堆且本回合未获得过类别的牌",
+  ["#fengsui_heg__huaixiangRemake3-target"] = "怀香：令一名确定势力的角色本回合视为未确定势力",
+  ["@fengsui_heg__huaixiang-turn"] = "怀香",
+  ["@fengsui_heg__huaixiang_category-turn"] = "怀香",
+  ["fengsui_heg__huaixiangRemake"] = "怀香",
+  [":fengsui_heg__huaixiangRemake"] = "出牌阶段，你可以重铸一张本回合未进入弃牌堆类别的牌并选择一名已确定势力的角色，其本回合视为未确定势力。",
+  ["fengsui_heg__liusu"] = "流愫",
+  [":fengsui_heg__liusu"] = "出牌阶段限一次，你可以重铸一张牌，若此牌合法目标中包含任意名未确定势力角色或同势力角色，回合结束后你可以令至多等量名角色将手牌摸至体力上限。",
+  ["fengsui_heg__liusuRemake2"] = "流愫",
+  [":fengsui_heg__liusuRemake2"] = "出牌阶段限一次，你可以重铸一张牌，若此牌合法目标中包含任意名未确定势力角色，回合结束后你可以令至多等量名角色将手牌摸至体力上限。",
+  ["#fengsui_heg__liusu"] = "流愫：重铸一张牌，并记录其合法目标中的未确定势力或同势力角色数",
+  ["#fengsui_heg__liusuRemake2"] = "流愫：重铸一张牌，并记录其合法目标中的未确定势力角色数",
+  ["#fengsui_heg__liusuRemake2-fill"] = "流愫：选择至多 %arg 名角色将手牌摸至体力上限",
+  ["@fengsui_heg__liusu_unknown-turn"] = "流愫",
+  ["#fengsui_heg__liusu-fill"] = "流愫：选择至多 %arg 名角色将手牌摸至体力上限",
+  ["fengsui_heg__liusuRemake"] = "流愫",
+  [":fengsui_heg__liusuRemake"] = "出牌阶段限一次，你可以弃置一张牌并获得弃牌堆第一张与此牌合法目标数相同的非同名基本牌或普通锦囊牌。若其合法目标中包含任意名未确定势力角色，回合结束后你可以令等量名角色将手牌摸至体力上限。",
+  ["#fengsui_heg__liusuRemake"] = "流愫：弃置一张牌并从弃牌堆中检索一张合法目标数相同的其他牌",
+  ["#fengsui_heg__liusuRemake-fill"] = "流愫：选择至多 %arg 名角色将手牌摸至体力上限",
+  ["$fengsui_heg__huaixiang1"] = "此乃西域奇香，特为君留，望君珍重。",
+  ["$fengsui_heg__huaixiang2"] = "窃此御赐之物，只为赠予意中人。",
+  ["$fengsui_heg__huaixiang3"] = "香为信，君可解我意？",
+  ["$fengsui_heg__huaixiang4"] = "愿此香，如我常伴君侧，须臾不离。",
+  ["$fengsui_heg__liusu1"] = "夜已深，不知韩郎……今宵来否？",
+  ["$fengsui_heg__liusu2"] = "情之所至，岂是礼法能拘？我意已决！",
+  ["$fengsui_heg__liusu3"] = "一念起，万水千山；一念定，不计后果。",
+  ["$fengsui_heg__liusu4"] = "世间情爱，本就无迹可寻，亦无墙可挡。",
+  ["~fengsui_heg__jiawu"] = "此生得一知己...纵使情深不寿...亦无悔也......",
+}
+
+Fk:loadTranslationTable{
+  ["fengsui_heg__hanshou"] = "韩寿",
+  ["#fengsui_heg__hanshou"] = "窃香郎",
+  ["designer:fengsui_heg__hanshou"] = "官方",
+  ["illustrator:fengsui_heg__hanshou"] = "官方",
+  ["cv:fengsui_heg__hanshou"] = "官方",
+  ["fengsui_heg__yuyuan"] = "逾垣",
+  [":fengsui_heg__yuyuan"] = "你于每回合使用的首张单体基本牌或普通锦囊牌可以额外指定任意名未确定势力角色为目标（无距离限制），若其中没有角色受到伤害且你的武将牌均明置，你暗置此武将牌。",
+  ["#fengsui_heg__yuyuan-extra"] = "逾垣：额外指定未确定势力角色为目标",
+  ["fengsui_heg__ruxiang"] = "濡香",
+  [":fengsui_heg__ruxiang"] = "当你明置此武将牌时，你可以使用一张牌（不计入次数）；当你受到或造成伤害后，你可以重铸至多等同于此伤害值张牌。",
+  ["#fengsui_heg__ruxiang-use"] = "濡香：你可以使用一张牌（不计入次数）",
+  ["#fengsui_heg__ruxiang-recast"] = "濡香：你可以重铸至多%arg张牌",
+  ["$fengsui_heg__yuyuan1"] = "高墙虽险，难阻此心向卿。",
+  ["$fengsui_heg__yuyuan2"] = "嘘……莫要惊动了巡夜之人。",
+  ["$fengsui_heg__yuyuan3"] = "贾公面前，还需……多加收敛。",
+  ["$fengsui_heg__yuyuan4"] = "墙内有佳人，区区垣墙，何足道哉？",
+  ["$fengsui_heg__ruxiang1"] = "香虽怡人，然身已入局，此事……恐难隐瞒。",
+  ["$fengsui_heg__ruxiang2"] = "金玉有价，此香无量；赠我以香，亦赠我以险。",
+  ["$fengsui_heg__ruxiang3"] = "欲洗此香，却已入骨，情之一字，避无可避。",
+  ["$fengsui_heg__ruxiang4"] = "有此香在身，虽处庙堂，亦如与卿同席。",
+  ["~fengsui_heg__hanshou"] = "香消...玉殒...此情...来生再续.....",
+}
+
 
 return extension
