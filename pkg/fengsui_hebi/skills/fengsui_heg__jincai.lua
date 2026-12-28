@@ -7,7 +7,7 @@ jincai:addEffect(fk.TargetConfirmed, {
   can_trigger = function(self, _, target, player, data)
     return target and target == player and data and data.from and
       data.card and data.card.color == Card.Red and
-      (data.card.type == Card.TypeBasic or data.card:isCommonTrick()) and
+      data.card.type ~= Card.TypeEquip and
       player:hasSkill(self.name)
   end,
   on_cost = function()
