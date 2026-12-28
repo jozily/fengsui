@@ -45,13 +45,9 @@ jincai:addEffect(fk.CardUseFinished, {
     if choice == "fengsui_heg__jincaiRemake2_draw" then
       to:drawCards(2, jincai.name)
       if to:isAlive() then
-        local hidden_place = H.doHideGeneral(room, to, to, jincai.name)
-        local record = to:getTableMark(MarkEnum.RevealProhibited .. "-turn")
-        table.insertIfNeed(record, hidden_place and "d" or "m")
-        room:setPlayerMark(to, MarkEnum.RevealProhibited .. "-turn", record)
+        H.doHideGeneral(room, to, to, jincai.name)
       end
       room:addTableMarkIfNeed(player, damage_sources_mark, to.id)
-      room:setPlayerMark(to, "@fengsui_heg__jincaiRemake2-round", player.id)
     else
       room:setPlayerMark(to, "fengsui_heg__jincaiRemake2_red-turn", 1)
     end
@@ -70,9 +66,6 @@ jincai:addEffect(fk.DamageInflicted, {
     local sources = player:getTableMark(damage_sources_mark)
     table.removeOne(sources, data.from.id)
     player.room:setPlayerMark(player, damage_sources_mark, #sources > 0 and sources or 0)
-    if data.from:getMark("@fengsui_heg__jincaiRemake2-round") == player.id then
-      player.room:setPlayerMark(data.from, "@fengsui_heg__jincaiRemake2-round", 0)
-    end
   end,
 })
 
@@ -83,9 +76,5 @@ jincai:addEffect("prohibit", {
       card and card.color == Card.Red
   end,
 })
-
-Fk:loadTranslationTable{
-  ["@fengsui_heg__jincaiRemake2-round"] = "矜才：",
-}
 
 return jincai
