@@ -1,7 +1,5 @@
--- 渡归原版存档：2026-12-09 改动前的实现。目标仅限存活角色，未含「可选已阵亡角色」。
--- 当前生效版本见 fengsui_heg__dugui.lua。
 local H = require "packages.fengsui.hegemony_util"
-local duguiRemake = fk.CreateSkill { name = "fengsui_heg__duguiRemake" }
+local dugui = fk.CreateSkill { name = "fengsui_heg__duguiRemake" }
 
 local function actualGenerals(player)
   local ret = {}
@@ -49,7 +47,34 @@ local function hasCompanionPair(target)
   return false
 end
 
-duguiRemake:addEffect(fk.Damaged, {
+-- 选择至多两名角色：客户端选目标场景只为存活角色建立 Photo，已阵亡角色无法点亮，
+-- 因此改用勾选列表（askToChoices），使已阵亡角色也能被选择。
+local function askToPickPlayers(room, player, skill_name)
+  local labels, by_label = {}, {}
+  for _, p in ipairs(room.players) do
+    local key = p:isAlive() and "#fengsui_heg__duguiRemake-pick" or "#fengsui_heg__duguiRemake-pick-dead"
+    local label = key .. ":" .. p.id
+    table.insert(labels, label)
+    by_label[label] = p
+  end
+  local picked = room:askToChoices(player, {
+    choices = labels, min_num = 1, max_num = 2,
+    cancelable = false, skill_name = skill_name,
+    prompt = "#fengsui_heg__duguiRemake-choose",
+  })
+  local ret = {}
+  for _, label in ipairs(picked or {}) do
+    local p = by_label[label]
+    if not p then
+      local id = tonumber(string.match(label, ":(%d+)$"))
+      p = id and room:getPlayerById(id)
+    end
+    if p then table.insert(ret, p) end
+  end
+  return ret
+end
+
+dugui:addEffect(fk.Damaged, {
   anim_type = "support",
   can_trigger = function(self, _, target, player)
     return target == player and player:hasSkill(self.name)
@@ -59,22 +84,25 @@ duguiRemake:addEffect(fk.Damaged, {
   end,
   on_use = function(self, event, _, player)
     local room = player.room
-    local tos = room:askToChoosePlayers(player, {
-      targets = room.alive_players, min_num = 1, max_num = 2,
-      skill_name = self.name, prompt = "#fengsui_heg__duguiRemake-choose", cancelable = false,
-    })
+    local tos = askToPickPlayers(room, player, self.name)
     if #tos == 0 then return end
     local paired = companionDraws(tos)
+    -- 只有存活且真正摸到牌才算配对分支成立。若仅亡者自身主副将构成配对，
+    -- 不应让空转吞掉下方的合璧分支，故按实际摸牌数判断是否结束。
+    local drawn = 0
     if #paired > 0 then
       for _, item in ipairs(paired) do
-        if item.player:isAlive() then item.player:drawCards(item.count, self.name) end
+        if item.player:isAlive() and item.count > 0 then
+          item.player:drawCards(item.count, self.name)
+          drawn = drawn + item.count
+        end
       end
-      return
     end
-    -- 新版：不再二次选择。仅当所选角色中恰好一名与裴迢同势力，
+    if drawn > 0 then return end
+    -- 新版：不再二次选择。仅当所选角色中恰好一名存活的同势力角色，
     -- 且其主副将尚未构成珠联璧合时，直接令其选择是否合璧。
     local same_kingdom = table.filter(tos, function(p)
-      return H.compareKingdomWith(player, p)
+      return p:isAlive() and H.compareKingdomWith(player, p)
     end)
     if #same_kingdom == 1 and not hasCompanionPair(same_kingdom[1]) then
       H.askToHebiOrTransform(room, same_kingdom[1], self.name, true)
@@ -84,7 +112,7 @@ duguiRemake:addEffect(fk.Damaged, {
 
 Fk:loadTranslationTable {
   ["#fengsui_heg__duguiRemake-invoke"] = "渡归：是否发动？",
-  ["#fengsui_heg__duguiRemake-choose"] = "渡归：选择至多两名角色",
+  ["#fengsui_heg__duguiRemake-choose"] = "渡归：选择至多两名角色（可选择已阵亡角色）",
   ["#fengsui_heg__duguiRemake-hebi"] = "渡归：选择一名角色，令其选择是否合璧",
 }
-return duguiRemake
+return dugui
