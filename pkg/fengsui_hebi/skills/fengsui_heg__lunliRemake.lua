@@ -2,14 +2,14 @@ local H = require "packages.fengsui.hegemony_util"
 local U = require "packages.fengsui.pkg.fengsui_hebi.util"
 local lunli = fk.CreateSkill { name = "fengsui_heg__lunliRemake" }
 
--- -turn 后缀由引擎在每个回合结束时清除，对应「每回合限一次」。
+-- -turn 后缀由引擎在每个回合结束时清除，对应「每回合首次」。
 local used_mark = "fengsui_heg__lunliRemake_used-turn"
 
 lunli:addEffect(fk.AfterCardsMove, {
   anim_type = "control",
   can_trigger = function(self, _, _, player, data)
     return player:isAlive() and player:hasSkill(self.name) and
-      player:getMark(used_mark) == 0 and player.phase ~= Player.Draw and
+      player:getMark(used_mark) == 0 and
       table.find(data or {}, function(move)
         -- “获得牌”限定为实际进入手牌区；进入装备区、判定区或其他区域
         -- 的移动不再触发沦离。
@@ -19,10 +19,14 @@ lunli:addEffect(fk.AfterCardsMove, {
   end,
   on_cost = function(self, event, _, player)
     local room = player.room
+    -- 沦离可移动你与目标「同一区域内」的一张牌：只要该区域在你或目标
+    -- 任一方有牌即可，对方该区域全空时依然可以选为目标。
     local targets = table.filter(room.alive_players, function(p)
-      return p ~= player and #p:getCardIds("ej") > 0
+      return p ~= player and
+        (#player:getCardIds("ej") > 0 or #p:getCardIds("ej") > 0)
     end)
     if #targets == 0 then return false end
+    room:setPlayerMark(player, used_mark, 1)
     local tos = room:askToChoosePlayers(player, {
       targets = targets, min_num = 1, max_num = 1, cancelable = true,
       skill_name = self.name, prompt = "#fengsui_heg__lunliRemake-choose",
@@ -34,7 +38,6 @@ lunli:addEffect(fk.AfterCardsMove, {
   end,
   on_use = function(self, event, _, player)
     local room = player.room
-    room:setPlayerMark(player, used_mark, 1)
     local to = event:getCostData(self).to
     if not to:isAlive() then return end
     local moved = room:askToMoveCardInBoard(player, {
