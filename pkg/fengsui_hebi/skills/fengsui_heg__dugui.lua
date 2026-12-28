@@ -1,4 +1,5 @@
 local H = require "packages.fengsui.hegemony_util"
+local U = require "packages.fengsui.pkg.fengsui_hebi.util"
 local dugui = fk.CreateSkill { name = "fengsui_heg__dugui" }
 
 local function actualGenerals(player)
@@ -98,14 +99,20 @@ dugui:addEffect(fk.Damaged, {
         end
       end
     end
-    if drawn > 0 then return end
-    -- 新版：不再二次选择。仅当所选角色中恰好一名存活的同势力角色，
-    -- 且其主副将尚未构成珠联璧合时，直接令其选择是否合璧。
-    local same_kingdom = table.filter(tos, function(p)
-      return p:isAlive() and H.compareKingdomWith(player, p)
-    end)
-    if #same_kingdom == 1 and not hasCompanionPair(same_kingdom[1]) then
-      H.askToHebiOrTransform(room, same_kingdom[1], self.name, true)
+    if drawn == 0 then
+      -- 新版：不再二次选择。仅当所选角色中恰好一名存活的同势力角色，
+      -- 且其主副将尚未构成珠联璧合时，直接令其选择是否合璧。
+      local same_kingdom = table.filter(tos, function(p)
+        return p:isAlive() and H.compareKingdomWith(player, p)
+      end)
+      if #same_kingdom == 1 and not hasCompanionPair(same_kingdom[1]) then
+        H.askToHebiOrTransform(room, same_kingdom[1], self.name, true)
+      end
+    end
+    -- 重做：结算后若武将牌均明置，暗置渡归所在的那张武将牌。
+    if H.allGeneralsRevealed(player) then
+      local place = U.getSkillPlace(player, dugui.name)
+      if place ~= nil then player:hideGeneral(place) end
     end
   end,
 })
