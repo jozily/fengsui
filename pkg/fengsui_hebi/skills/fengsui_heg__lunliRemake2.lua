@@ -19,11 +19,8 @@ lunli:addEffect(fk.AfterCardsMove, {
   end,
   on_cost = function(self, event, _, player)
     local room = player.room
-    -- 沦离可移动你与目标「同一区域内」的一张牌：只要该区域在你或目标
-    -- 任一方有牌即可，对方该区域全空时依然可以选为目标。
     local targets = table.filter(room.alive_players, function(p)
-      return p ~= player and
-        (#player:getCardIds("ej") > 0 or #p:getCardIds("ej") > 0)
+      return p ~= player and #p:getCardIds("ej") > 0
     end)
     if #targets == 0 then return false end
     local tos = room:askToChoosePlayers(player, {
