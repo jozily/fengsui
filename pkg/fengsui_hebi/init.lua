@@ -719,7 +719,7 @@ Fk:loadTranslationTable{
   ["illustrator:fengsui_heg__wangfuren"] = "官方",
   ["cv:fengsui_heg__wangfuren"] = "官方",
   ["fengsui_heg__qiangong"] = "避尊",
-  [":fengsui_heg__qiangong"] = "当同势力角色失去某一区域的所有牌后，若你的武将牌均明置，你可以暗置此武将牌令其摸等量张牌（至多摸五张）。",
+  [":fengsui_heg__qiangong"] = "当有同势力角色失去某一区域的所有牌后，若你的武将牌均明置，你可以暗置此武将牌令其摸等量张牌（至多摸五张）。",
   ["#fengsui_heg__qiangong-invoke"] = "避尊：暗置此武将牌，令一名失去区域内所有牌的同势力角色摸等量张牌（至多五张）",
   ["#fengsui_heg__qiangong-area"] = "避尊：选择双方互取牌的区域",
   ["#fengsui_heg__qiangong-take"] = "避尊：选择要从 %dest 处获得的牌",
