@@ -55,16 +55,9 @@ fumiao:addEffect("viewas", {
     if Fk:getCardById(hand).number > Fk:getCardById(bottom).number then
       room:moveCardTo({hand, bottom}, Card.DiscardPile, nil,
         fk.ReasonPutIntoDiscardPile, fumiao.name, nil, true, player)
-      -- 拼点赢：暗置另一张武将牌，然后视为使用之
-      local skillOnDeputy = U.getSkillPlace(player, fumiao.name)
-      local hideDeputy = skillOnDeputy ~= true
-      player:hideGeneral(hideDeputy)
-      room:sendLog{
-        type = "#ChangeHiddenGeneral",
-        from = player.id,
-        arg = hideDeputy and "deputyGeneral" or "mainGeneral",
-        toast = true,
-      }
+      -- 拼点赢：暗置浮邈所在的那张武将牌，然后视为使用之
+      local place = U.getSkillPlace(player, fumiao.name)
+      if place ~= nil then player:hideGeneral(place) end
       return
     end
 
@@ -82,15 +75,15 @@ fumiao:addEffect("viewas", {
     })
     room:moveCardTo(discard, Card.DiscardPile, nil,
       fk.ReasonPutIntoDiscardPile, fumiao.name, nil, true, player)
+    -- 拼点没赢：变更副将
+    H.transformGeneral(room, player, false, false, 1, fumiao.name)
     return fumiao.name
   end,
   enabled_at_play = function(self, player)
-    return player:usedSkillTimes(fumiao.name, Player.HistoryTurn) == 0 and
-      H.allGeneralsRevealed(player) and not player:isKongcheng() and #getUnusedBasicNames(player) > 0
+    return H.allGeneralsRevealed(player) and not player:isKongcheng() and #getUnusedBasicNames(player) > 0
   end,
   enabled_at_response = function(self, player, response)
-    return not response and player:usedSkillTimes(fumiao.name, Player.HistoryTurn) == 0 and
-      H.allGeneralsRevealed(player) and not player:isKongcheng() and #getUnusedBasicNames(player) > 0
+    return not response and H.allGeneralsRevealed(player) and not player:isKongcheng() and #getUnusedBasicNames(player) > 0
   end,
 })
 
