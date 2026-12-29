@@ -50,10 +50,7 @@ chengtao:addEffect(H.HegMarkChanged, {
         })
         local to = tos and tos[1]
         if to then
-          local skill = room:askToChoice(player, {
-            choices = {"fengsui_heg__menyin", "fengsui_heg__juesi"},
-            skill_name = self.name, prompt = "#fengsui_heg__chengtiao-skill",
-          })
+          local skill = place and "fengsui_heg__menyin" or "fengsui_heg__juesi"
           room:handleAddLoseSkills(to, skill)
         end
         return
