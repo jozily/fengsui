@@ -56,8 +56,6 @@ qinghuang:addEffect(fk.CardUseFinished, {
     H.swapDeputy(room, player, target)
     room:setPlayerMark(player, "fengsui_heg__pinliu_pending", target.id)
     room:setPlayerMark(target, "fengsui_heg__pinliu_pending", player.id)
-    room:drawCards(player, 1, self.name)
-    room:drawCards(target, 1, self.name)
   end,
 })
 
