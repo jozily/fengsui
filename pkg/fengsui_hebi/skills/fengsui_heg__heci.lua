@@ -22,7 +22,7 @@ local function getCostNum(player)
 end
 
 local function getAvailableNames(player)
-  -- 新描述：只排除本轮通过赫达使用过的牌名
+  -- 新描述：只排除本轮通过赫辞使用过的牌名
   local used = player:getTableMark(used_names_mark)
   local all_names = table.filter(U.getNationalCardNames({"trick"}), function(name)
     return not table.contains(used, name)
