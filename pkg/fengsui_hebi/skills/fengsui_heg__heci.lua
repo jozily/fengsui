@@ -22,7 +22,7 @@ local function getCostNum(player)
 end
 
 local function getAvailableNames(player)
-  -- 新描述：只排除「你」本轮使用过的牌名，而非全场角色用过的
+  -- 新描述：只排除本轮通过赫达使用过的牌名
   local used = player:getTableMark(used_names_mark)
   local all_names = table.filter(U.getNationalCardNames({"trick"}), function(name)
     return not table.contains(used, name)
@@ -41,7 +41,7 @@ heci:addEffect(fk.CardUsing, {
   global = true,
   mute = true,
   can_refresh = function(self, event, target, player, data)
-    return data.card and data.card:isCommonTrick()
+    return data.card and data.card:isCommonTrick() and data.card.skillName == heci.name
   end,
   on_refresh = function(self, event, target, player, data)
     target.room:addTableMarkIfNeed(target, used_names_mark, data.card.trueName)
