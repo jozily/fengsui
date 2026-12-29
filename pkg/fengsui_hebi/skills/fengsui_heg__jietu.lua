@@ -3,39 +3,35 @@ local H = require "packages.fengsui.hegemony_util"
 local jietu = fk.CreateSkill{
   name = "fengsui_heg__jietu",
 }
-jietu:addEffect("active", {
-  anim_type = "support",
-  prompt = "#fengsui_heg__jietu-active",
-  card_num = 0,
-  target_num = 0,
-  can_use = function(self, player)
-    return player:usedSkillTimes(jietu.name, Player.HistoryPhase) == 0 and
-      H.inFormationRelation(player, player)
-  end,
-  on_use = function(self, room, effect)
-    local player = effect.from
-    local formation = table.simpleClone(H.getFormationRelation(player))
-    table.insert(formation, player)
-    room:sortByAction(formation)
 
-    for _, p in ipairs(formation) do
-       if not p:isNude() and p:isAlive() then
-          local cid = room:askToChooseCard(p, {
-             target = p,
-             flag = "he",
-             skill_name = jietu.name,
-             prompt = "#fengsui_heg__jietu-recast",
-          })
-          if cid then
-             local cobj = Fk:getCardById(cid)
-             local isEquip = cobj.type == Card.TypeEquip
-             room:recastCard(cid, p, jietu.name)
-             if isEquip and p:isAlive() then
-                p:drawCards(1, jietu.name)
-                room:addPlayerMark(p, "@fengsui_heg__jietu", 1)
-             end
+jietu:addEffect(fk.AfterCardsMove, {
+  global = true,
+  can_trigger = function(self, _, _, player, data)
+    if not (player:hasSkill(jietu.name) and player:isAlive()) then return false end
+    for _, move in ipairs(data) do
+      if move.from and move.moveReason == fk.ReasonRecast and
+          H.inFormationRelation(player, move.from) then
+        for _, info in ipairs(move.moveInfo) do
+          local card = Fk:getCardById(info.cardId)
+          if card and card.type == Card.TypeEquip then return true end
+        end
+      end
+    end
+    return false
+  end,
+  on_use = function(self, _, _, player, data)
+    local room = player.room
+    for _, move in ipairs(data) do
+      if move.from and move.from:isAlive() and move.moveReason == fk.ReasonRecast and
+          H.inFormationRelation(player, move.from) then
+        for _, info in ipairs(move.moveInfo) do
+          local card = Fk:getCardById(info.cardId)
+          if card and card.type == Card.TypeEquip then
+            room:drawCards(move.from, 1, jietu.name)
+            room:addPlayerMark(move.from, "@fengsui_heg__jietu", 1)
           end
-       end
+        end
+      end
     end
   end,
 })
