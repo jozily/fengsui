@@ -42,7 +42,7 @@ local xixuan = General:new(extension, "fengsui_heg__xixuan", "jin", 3, 3, Genera
 xixuan:addSkills { "fengsui_heg__nizi", "fengsui_heg__buge" }
 
 local wangxizhi = General:new(extension, "fengsui_heg__wangxizhi", "jin", 3)
-wangxizhi:addSkills { "fengsui_heg__fuyang", "fengsui_heg__zhuiji", "fengsui_heg__tishi" }
+wangxizhi:addSkills { "fengsui_heg__tishi", "fengsui_heg__fan_skill&", "fengsui_heg__zhuiji" }
 
 local wenqiao = General:new(extension, "fengsui_heg__wenqiao", "jin", 4)
 wenqiao:addSkills { "fengsui_heg__shangmu", "fengsui_heg__dunmeng" }
@@ -54,8 +54,7 @@ local simayou = General:new(extension, "fengsui_heg__simayou", "jin", 3)
 simayou:addSkills { "fengsui_heg__zhenchao", "fengsui_heg__jude" }
 simayou:addCompanions("fengsui_heg__jiabao")
 
-local hanmi = General:new(extension, "fengsui_heg__hanmi", "jin", 4)
-hanmi.mainMaxHpAdjustedValue = -1
+local hanmi = General:new(extension, "fengsui_heg__hanmi", "jin", 3)
 hanmi:addCompanions("fengsui_heg__jiawu")
 hanmi:addCompanions("fengsui_heg__hanshou")
 hanmi:addSkills { "fengsui_heg__chengtiao", "fengsui_heg__juesi", "fengsui_heg__menyin" }
