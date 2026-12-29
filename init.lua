@@ -964,6 +964,8 @@ Fk:loadTranslationTable {
   ["#fengsui_heg__ruwuRemake-target"] = "如晤：选择一名有国战标记的角色摸牌",
   ["fengsui_heg__heciRemake"] = "赫辞",
   [":fengsui_heg__heciRemake"] = "每回合限一次，你可以将X张牌当作一张本轮未被使用过的普通锦囊牌使用（X为同势力角色暗置武将牌数）。",
+  ["fengsui_heg__heciRemake2"] = "赫辞",
+  [":fengsui_heg__heciRemake2"] = "每回合限一次，若同势力角色中有暗置的武将牌，你可以将 X 张牌当作一张本轮你未使用过的普通锦囊牌使用（X 为同势力角色暗置的武将牌数）。",
   ["#fengsui_heg__heciRemake-active"] = "赫辞：请选择 %arg 张牌，并选择要视为使用的普通锦囊牌",
   ["fengsui_heg__shangmuRemake"] = "赏募",
   [":fengsui_heg__shangmuRemake"] = "当一名角色即将受到致命伤害时，你可以明置此武将牌并令其为除其之外的所有角色选择一个军令，然后你可将此次伤害来源改为其中一位执行此军令的角色（你执行的方向改为此次伤害来源）。若为你且你的武将牌均明置，你暗置此武将牌。",
