@@ -7,7 +7,8 @@ local juesi = fk.CreateSkill {
 juesi:addEffect(fk.TurnStart, {
   global = true,
   can_trigger = function(self, _, target, player)
-    return target == player and player:hasShownSkill(self.name)
+    return target == player and player:hasShownSkill(self.name) and
+      H.inGeneralSkills(player, self.name) == "d"
   end,
   on_use = function(self, _, target, player)
     for _, p in ipairs(player.room.alive_players) do
