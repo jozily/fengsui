@@ -98,6 +98,22 @@ if not modern.__fengsui_mark_hooked then
   modern.__fengsui_mark_hooked = true
 end
 
+if not modern.__fengsui_remove_mark_hooked then
+  local removeHegMark = modern.removeHegMark
+  modern.removeHegMark = function(room, player, markName, number)
+    local before = player and player:getMark("@!!" .. markName) or 0
+    local result = removeHegMark(room, player, markName, number)
+    local used = math.min(before, number or 1)
+    if used > 0 and room and room.logic then
+      room.logic:trigger(compat.HegMarkChanged, player, {
+        markName = markName, number = -used, action = "use",
+      })
+    end
+    return result
+  end
+  modern.__fengsui_remove_mark_hooked = true
+end
+
 local specialHegMarks = {
   fengsui_heg_ascend = { key = "@!!fengsui_heg_ascend", skills = { "fengsui_heg_ascend_skill&" } },
   fengsui_heg__descend = { key = "@!!fengsui_heg__descend", skills = { "fengsui_heg__descend_skill&" } },
@@ -146,14 +162,15 @@ function compat.removeHegMark(room, player, markName, number)
       for _, skill in ipairs(sp.skills) do toLose[#toLose + 1] = "-" .. skill end
       room:handleAddLoseSkills(player, table.concat(toLose, " "))
     end
+    local used = math.min(before, amount)
+    if used > 0 and room.logic then
+      room.logic:trigger(compat.HegMarkChanged, player, {
+        markName = markName, number = -used, action = "use",
+      })
+    end
   else
+    -- modern.removeHegMark 已被 hook，会发出 HegMarkChanged，避免重复触发
     modern.removeHegMark(room, player, markName, amount)
-  end
-  local used = math.min(before, amount)
-  if used > 0 and room.logic then
-    room.logic:trigger(compat.HegMarkChanged, player, {
-      markName = markName, number = -used, action = "use",
-    })
   end
 end
 
