@@ -8,6 +8,8 @@ local usedSkills = {
   ["fengsui_heg__descend_skill&"] = "fengsui_heg__descend",
   ["fengsui_heg_ascend_skill"] = "fengsui_heg_ascend",
   ["fengsui_heg__descend_skill"] = "fengsui_heg__descend",
+  ["fengsui_heg__fan_skill&"] = "fengsui_heg__fan",
+  ["fengsui_heg__fan_peach_skill&"] = "fengsui_heg__fan",
 }
 local function markForSkill(data)
   local skill = data and data.skill
@@ -54,7 +56,7 @@ zhuiji:addEffect(H.HegMarkChanged, {
   global = true,
   can_refresh = function(self, _, target, player, data)
     return target == player and data and data.action == "use" and
-      table.contains({ "yinyangfish", "vanguard", "companion", "wild", "fengsui_heg_ascend", "fengsui_heg__descend" }, data.markName)
+      table.contains({ "yinyangfish", "vanguard", "companion", "wild", "fengsui_heg_ascend", "fengsui_heg__descend", "fengsui_heg__fan" }, data.markName)
   end,
   on_refresh = function(self, _, _, player, data)
     player.room:setPlayerMark(player, ZNAME .. "-last", data.markName)
