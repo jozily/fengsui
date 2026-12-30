@@ -4,7 +4,7 @@ fan.audio_index = 0
 
 local respondAsPeach = function(self, event, target, player, data)
   local room = player.room
-  player:broadcastSkillInvoke("fengsui_heg__fuyang")
+  player:broadcastSkillInvoke("fengsui_heg__fan_skill")
   H.removeHegMark(room, player, "fengsui_heg__fan", 1)
   local peach = Fk:cloneCard("peach")
   peach.skillName = fan.name
@@ -32,7 +32,7 @@ fan:addEffect("active", {
   on_use = function(self, room, effect)
     local player = effect.from
     local highHp = player.hp > 1
-    player:broadcastSkillInvoke("fengsui_heg__fuyang")
+    player:broadcastSkillInvoke("fengsui_heg__fan_skill")
     H.removeHegMark(room, player, "fengsui_heg__fan", 1)
     if highHp then
       room:damage { from = nil, to = player, damage = 1, skillName = fan.name }
