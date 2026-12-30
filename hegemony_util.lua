@@ -117,7 +117,7 @@ end
 local specialHegMarks = {
   fengsui_heg_ascend = { key = "@!!fengsui_heg_ascend", skills = { "fengsui_heg_ascend_skill&" } },
   fengsui_heg__descend = { key = "@!!fengsui_heg__descend", skills = { "fengsui_heg__descend_skill&" } },
-  fengsui_heg__fan = { key = "@!!fengsui_heg__fan", skills = { "fengsui_heg__fan_skill", "fengsui_heg__fan_peach_skill" } },
+  fengsui_heg__fan = { key = "@!!fengsui_heg__fan", skills = { "fengsui_heg__fan_skill" } },
 }
 
 -- Fengsui's hegemony rule passes room explicitly; the 0.5.20 helper only needs player.
