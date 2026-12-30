@@ -3,7 +3,7 @@ local ruwu = fk.CreateSkill {
   name = "fengsui_heg__ruwu",
   tags = { Skill.Compulsory },
 }
-local VIEWED = "fengsui_heg__ruwu_viewed"
+local CHECKED = "fengsui_heg__ruwu_checked"
 
 local function revealedGeneral(p, isDeputy)
   local name = isDeputy and p.deputyGeneral or p.general
@@ -34,25 +34,31 @@ end
 local function check(room, player)
   if not (player and player:isAlive() and player:hasSkill(ruwu.name, true)) then return end
   if player:getMark("@!!companion") > 0 then return end
-  if not revealedGeneral(player, false) or not revealedGeneral(player, true) then return end
+  local main = revealedGeneral(player, false)
+  local deputy = revealedGeneral(player, true)
+  if not main or not deputy then return end
+  local combo = main.name .. "|" .. deputy.name
+  if player:getMark(CHECKED) == combo then return end
+  room:setPlayerMark(player, CHECKED, combo)
   if anyCompanionOnField(room) then return end
-  if player:getMark(VIEWED) == 0 then
-    room:setPlayerMark(player, VIEWED, 1)
-    H.addHegMark(room, player, "companion")
-  end
+  H.addHegMark(room, player, "companion")
 end
 
-for _, event in ipairs({ fk.GeneralRevealed, fk.GeneralHidden, H.GeneralTransformed }) do
-  ruwu:addEffect(event, {
-    global = true,
-    can_refresh = function() return true end,
-    on_refresh = function(self, _, _, player)
-      if player:getMark("@!!companion") == 0 then
-        player.room:setPlayerMark(player, VIEWED, 0)
-      end
-      check(player.room, player)
-    end,
-  })
-end
+ruwu:addEffect(fk.GeneralRevealed, {
+  global = true,
+  can_refresh = function() return true end,
+  on_refresh = function(self, _, _, player)
+    check(player.room, player)
+  end,
+})
+
+ruwu:addEffect(H.GeneralTransformed, {
+  global = true,
+  can_refresh = function() return true end,
+  on_refresh = function(self, _, _, player)
+    player.room:setPlayerMark(player, CHECKED, 0)
+    check(player.room, player)
+  end,
+})
 
 return ruwu
