@@ -98,49 +98,50 @@ if not modern.__fengsui_mark_hooked then
   modern.__fengsui_mark_hooked = true
 end
 
+local specialHegMarks = {
+  fengsui_heg_ascend = { key = "@!!fengsui_heg_ascend", skills = { "fengsui_heg_ascend_skill&" } },
+  fengsui_heg__descend = { key = "@!!fengsui_heg__descend", skills = { "fengsui_heg__descend_skill&" } },
+  fengsui_heg__fan = { key = "@!!fengsui_heg__fan", skills = { "fengsui_heg__fan_skill&", "fengsui_heg__fan_peach_skill&" } },
+}
+
 -- Fengsui's hegemony rule passes room explicitly; the 0.5.20 helper only needs player.
 function compat.addHegMark(roomOrPlayer, playerOrMark, markOrNumber, number)
+  local player, mark, n
   if type(playerOrMark) == "string" then
-    local player, mark, n = roomOrPlayer, playerOrMark, markOrNumber or 1
-    if mark == "fengsui_heg_ascend" or mark == "fengsui_heg__descend" then
-      local room = player.room
-      local key = mark == "fengsui_heg_ascend" and "@!!fengsui_heg_ascend" or "@!!fengsui_heg__descend"
-      local skill = mark == "fengsui_heg_ascend" and "fengsui_heg_ascend_skill&" or "fengsui_heg__descend_skill&"
-      room:addPlayerMark(player, key, n)
-      room:handleAddLoseSkills(player, skill)
-      if room.logic then room.logic:trigger(compat.HegMarkChanged, player, {
-        markName = mark, number = n, action = "gain",
-      }) end
-      return
-    end
-    return modern.addHegMark(roomOrPlayer, playerOrMark, markOrNumber)
+    player, mark, n = roomOrPlayer, playerOrMark, markOrNumber or 1
+  else
+    player, mark, n = playerOrMark, markOrNumber, number or 1
   end
-  if markOrNumber == "fengsui_heg_ascend" or markOrNumber == "fengsui_heg__descend" then
-    local player, mark, n = playerOrMark, markOrNumber, number or 1
+  local sp = specialHegMarks[mark]
+  if sp then
     local room = player.room
-    local key = mark == "fengsui_heg_ascend" and "@!!fengsui_heg_ascend" or "@!!fengsui_heg__descend"
-    local skill = mark == "fengsui_heg_ascend" and "fengsui_heg_ascend_skill&" or "fengsui_heg__descend_skill&"
-    room:addPlayerMark(player, key, n)
-    room:handleAddLoseSkills(player, skill)
+    room:addPlayerMark(player, sp.key, n)
+    for _, skill in ipairs(sp.skills) do
+      room:handleAddLoseSkills(player, skill)
+    end
     if room.logic then room.logic:trigger(compat.HegMarkChanged, player, {
       markName = mark, number = n, action = "gain",
     }) end
     return
+  end
+  if type(playerOrMark) == "string" then
+    return modern.addHegMark(roomOrPlayer, playerOrMark, markOrNumber)
   end
   return modern.addHegMark(playerOrMark, markOrNumber, number)
 end
 
 function compat.removeHegMark(room, player, markName, number)
   local amount = number or 1
-  local key = markName == "fengsui_heg_ascend" and "@!!fengsui_heg_ascend" or
-    markName == "fengsui_heg__descend" and "@!!fengsui_heg__descend" or
-    "@!!" .. markName
+  local key = "@!!" .. markName
   local before = player and player:getMark(key) or 0
-  if markName == "fengsui_heg_ascend" or markName == "fengsui_heg__descend" then
-    local key = markName == "fengsui_heg_ascend" and "@!!fengsui_heg_ascend" or "@!!fengsui_heg__descend"
-    local skill = markName == "fengsui_heg_ascend" and "fengsui_heg_ascend_skill&" or "fengsui_heg__descend_skill&"
-    room:removePlayerMark(player, key, amount)
-    if player:getMark(key) == 0 then room:handleAddLoseSkills(player, "-" .. skill) end
+  local sp = specialHegMarks[markName]
+  if sp then
+    room:removePlayerMark(player, sp.key, amount)
+    if player:getMark(sp.key) == 0 then
+      for _, skill in ipairs(sp.skills) do
+        room:handleAddLoseSkills(player, "-" .. skill)
+      end
+    end
   else
     modern.removeHegMark(room, player, markName, amount)
   end
