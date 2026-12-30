@@ -1,5 +1,9 @@
 local H = require "packages.fengsui.hegemony_util"
-local tishi = fk.CreateSkill { name = "fengsui_heg__tishi", tags = { Skill.Compulsory } }
+local tishi = fk.CreateSkill {
+  name = "fengsui_heg__tishi",
+  tags = { Skill.Compulsory },
+  related_skills = { "fengsui_heg__fan_skill" },
+}
 
 local MARK_BY_LEN = {
   [1] = "fengsui_heg_ascend",
