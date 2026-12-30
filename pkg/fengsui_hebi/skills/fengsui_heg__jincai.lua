@@ -8,6 +8,7 @@ jincai:addEffect(fk.TargetConfirmed, {
     return target and target == player and data and data.from and
       data.card and data.card.color == Card.Red and
       data.card.type ~= Card.TypeEquip and
+      H.allGeneralsRevealed(data.from) and
       player:hasSkill(self.name)
   end,
   on_cost = function()
@@ -17,19 +18,13 @@ jincai:addEffect(fk.TargetConfirmed, {
     local room = player.room
     local user = data.from
     if not user or not user:isAlive() then return end
-    -- 使用者武将牌均明置：其需暗置一张且本回合无法明置，此牌照常结算。
-    -- 否则（已有暗置）：此牌对矜才拥有者无效。
-    if H.allGeneralsRevealed(user) then
-      local place = room:askToChoice(user, {
-        choices = { "fengsui_heg__jincai_main", "fengsui_heg__jincai_deputy" },
-        skill_name = self.name, prompt = "#fengsui_heg__jincai-place",
-      })
-      local hideDeputy = place == "fengsui_heg__jincai_deputy"
-      user:hideGeneral(hideDeputy)
-      U.prohibitReveal(user, hideDeputy, self.name, "turn")
-    else
-      data:setNullified(player)
-    end
+    local place = room:askToChoice(user, {
+      choices = { "fengsui_heg__jincai_main", "fengsui_heg__jincai_deputy" },
+      skill_name = self.name, prompt = "#fengsui_heg__jincai-place",
+    })
+    local hideDeputy = place == "fengsui_heg__jincai_deputy"
+    user:hideGeneral(hideDeputy)
+    U.prohibitReveal(user, hideDeputy, self.name, "turn")
   end,
 })
 
