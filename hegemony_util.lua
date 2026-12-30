@@ -104,6 +104,12 @@ local specialHegMarks = {
   fengsui_heg__fan = { key = "@!!fengsui_heg__fan", skills = { "fengsui_heg__fan_skill&", "fengsui_heg__fan_peach_skill&" } },
 }
 
+local specialHegMarks = {
+  fengsui_heg_ascend = { key = "@!!fengsui_heg_ascend", skills = { "fengsui_heg_ascend_skill&" } },
+  fengsui_heg__descend = { key = "@!!fengsui_heg__descend", skills = { "fengsui_heg__descend_skill&" } },
+  fengsui_heg__fan = { key = "@!!fengsui_heg__fan", skills = { "fengsui_heg__fan_skill&", "fengsui_heg__fan_peach_skill&" } },
+}
+
 -- Fengsui's hegemony rule passes room explicitly; the 0.5.20 helper only needs player.
 function compat.addHegMark(roomOrPlayer, playerOrMark, markOrNumber, number)
   local player, mark, n
@@ -116,9 +122,7 @@ function compat.addHegMark(roomOrPlayer, playerOrMark, markOrNumber, number)
   if sp then
     local room = player.room
     room:addPlayerMark(player, sp.key, n)
-    for _, skill in ipairs(sp.skills) do
-      room:handleAddLoseSkills(player, skill)
-    end
+    room:handleAddLoseSkills(player, table.concat(sp.skills, " "))
     if room.logic then room.logic:trigger(compat.HegMarkChanged, player, {
       markName = mark, number = n, action = "gain",
     }) end
@@ -138,9 +142,9 @@ function compat.removeHegMark(room, player, markName, number)
   if sp then
     room:removePlayerMark(player, sp.key, amount)
     if player:getMark(sp.key) == 0 then
-      for _, skill in ipairs(sp.skills) do
-        room:handleAddLoseSkills(player, "-" .. skill)
-      end
+      local toLose = {}
+      for _, skill in ipairs(sp.skills) do toLose[#toLose + 1] = "-" .. skill end
+      room:handleAddLoseSkills(player, table.concat(toLose, " "))
     end
   else
     modern.removeHegMark(room, player, markName, amount)
