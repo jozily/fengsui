@@ -2422,8 +2422,6 @@ Fk:loadTranslationTable {
   [":fengsui_heg__niziRemake2"] = "当一名与你势力相同的角色于其回合内使用基本牌或普通锦囊牌指定目标后，你可以弃置任意枚名字字数之和等于此牌牌名字数的国战标记，令此牌额外结算一次，然后若你的武将牌均明置，你暗置此武将牌。",
   ["fengsui_heg__bugeRemake"] = "不隔",
   [":fengsui_heg__bugeRemake"] = "当你明置此武将牌后或受到伤害后，你可以随机获得一枚国战标记。",
-  ["#fengsui_heg__fan_skill&-active"] = "泛：弃置此标记，受到1点无来源伤害并摸两张牌",
-  ["#fengsui_heg__fan_skill&-peach"] = "泛：弃置此标记，当【桃】使用",
   ["#fengsui_heg__nizi-invoke"] = "拟字：是否响应 %arg 的弃置？",
   ["#fengsui_heg__buge-invoke"] = "不隔：是否令受伤角色选择并获得伤害来源的一枚标记？",
   ["#fengsui_heg__buge-choose"] = "不隔：选择一枚标记获得",
