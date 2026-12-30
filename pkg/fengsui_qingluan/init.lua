@@ -42,7 +42,7 @@ local xixuan = General:new(extension, "fengsui_heg__xixuan", "jin", 3, 3, Genera
 xixuan:addSkills { "fengsui_heg__nizi", "fengsui_heg__buge" }
 
 local wangxizhi = General:new(extension, "fengsui_heg__wangxizhi", "jin", 3)
-wangxizhi:addSkills { "fengsui_heg__tishi", "fengsui_heg__fan_skill&", "fengsui_heg__zhuiji" }
+wangxizhi:addSkills { "fengsui_heg__tishi", "fengsui_heg__zhuiji" }
 
 local wenqiao = General:new(extension, "fengsui_heg__wenqiao", "jin", 4)
 wenqiao:addSkills { "fengsui_heg__shangmu", "fengsui_heg__dunmeng" }
