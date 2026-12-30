@@ -1,5 +1,6 @@
 local H = require "packages.fengsui.hegemony_util"
 local fan = fk.CreateSkill { name = "fengsui_heg__fan_skill&" }
+fan.audio_index = 0
 
 fan:addEffect("active", {
   anim_type = "negative",
@@ -13,6 +14,7 @@ fan:addEffect("active", {
   end,
   on_use = function(self, room, effect)
     local player = effect.from
+    player:broadcastSkillInvoke("fengsui_heg__fuyang")
     H.removeHegMark(room, player, "fengsui_heg__fan", 1)
     room:damage { from = nil, to = player, damage = 1, skillName = fan.name }
     if player:isAlive() then room:drawCards(player, 2, fan.name) end
