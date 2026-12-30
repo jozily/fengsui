@@ -41,7 +41,11 @@ local function check(room, player)
   if player:getMark(CHECKED) == combo then return end
   room:setPlayerMark(player, CHECKED, combo)
   if anyCompanionOnField(room) then return end
+  player:broadcastSkillInvoke(ruwu.name)
   H.addHegMark(room, player, "companion")
+  if type(room.doSuperLightBox) == "function" then
+    room:doSuperLightBox("packages/fengsui/pkg/fengsui_effect/qml/Companion.qml")
+  end
 end
 
 ruwu:addEffect(fk.GeneralRevealed, {
