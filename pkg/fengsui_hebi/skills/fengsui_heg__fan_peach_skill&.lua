@@ -1,5 +1,6 @@
 local H = require "packages.fengsui.hegemony_util"
 local fanPeach = fk.CreateSkill { name = "fengsui_heg__fan_peach_skill&" }
+fanPeach.audio_index = 0
 
 fanPeach:addEffect("viewas", {
   pattern = "peach",
@@ -11,6 +12,7 @@ fanPeach:addEffect("viewas", {
     return card
   end,
   before_use = function(self, player)
+    player:broadcastSkillInvoke("fengsui_heg__fuyang")
     H.removeHegMark(player.room, player, "fengsui_heg__fan", 1)
   end,
   enabled_at_play = function(self, player)
