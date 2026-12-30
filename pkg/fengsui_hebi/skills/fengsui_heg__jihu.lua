@@ -71,6 +71,7 @@ local function singleChoice(room, chooser, source, need, skill_name)
     choices = choices,
     skill_name = skill_name,
     prompt = "#fengsui_heg__jihu-choice:::" .. need .. ":" .. source.id,
+    cancelable = false,
   })
 
   if choice == "fengsui_heg__jihu_recast" then
@@ -79,14 +80,14 @@ local function singleChoice(room, chooser, source, need, skill_name)
     if not ids then return end
     room:recastCard(ids, chooser, skill_name)
   else
+    -- 二选项：受到来自石崇的一点伤害，并把本轮失效标记挂在石崇身上
     room:damage{
       from = source,
       to = chooser,
       damage = 1,
       skillName = skill_name,
     }
-    -- 受到伤害后，此技能本轮失效
-    if source then
+    if source and source:isAlive() then
       room:setPlayerMark(source, invalid_mark, 1)
     end
   end
@@ -154,6 +155,9 @@ Fk:loadTranslationTable {
   ["fengsui_heg__jihu_recast"] = "重铸类别不同的牌",
   ["fengsui_heg__jihu_damage"] = "受到伤害",
   ["@fengsui_heg__jihu-invalid-round"] = "击瑚失效",
+  [":@fengsui_heg__jihu-invalid-round"] = "本轮「击瑚」失效。",
+  ["@fengsui_heg__jihu-invalid"] = "击瑚失效",
+  [":@fengsui_heg__jihu-invalid"] = "本轮「击瑚」失效。",
 }
 
 return jihu
