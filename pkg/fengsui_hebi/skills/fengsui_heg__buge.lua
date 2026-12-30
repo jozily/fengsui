@@ -3,6 +3,7 @@ local buge = fk.CreateSkill { name = "fengsui_heg__buge" }
 local marks = {"yinyangfish", "vanguard", "companion", "wild", "fengsui_heg_ascend", "fengsui_heg__descend", "fengsui_heg__fan"}
 
 local function availableMarks(player)
+  if not player then return {} end
   local ret = {}
   for _, mark in ipairs(marks) do
     if player:getMark("@!!" .. mark) > 0 then table.insert(ret, mark) end
@@ -14,7 +15,8 @@ buge:addEffect(fk.Damage, {
   global = true,
   can_trigger = function(self, _, target, player, data)
     return player:hasSkill(self.name) and data and data.from and data.to and
-      (player == data.from or player == data.to) and player:isAlive()
+      (player == data.from or player == data.to) and
+      player:isAlive() and data.to:isAlive() and data.from:isAlive()
   end,
   on_cost = function(self, _, _, player, data)
     return player.room:askToSkillInvoke(player, {
@@ -26,28 +28,36 @@ buge:addEffect(fk.Damage, {
     local room = player.room
     local victim, source = data.to, data.from
     if not victim or victim.dead or not source or source.dead then return end
-    local list = availableMarks(source)
-    if #list == 0 then
-      room:drawCards(victim, 1, self.name)
-      return
-    end
-    local choices = {}
-    for _, mark in ipairs(list) do
-      table.insert(choices, "@!!" .. mark)
-    end
-    local picked = room:askToChoice(victim, {
+    local sourceMarks = availableMarks(source)
+    local choices = { "fengsui_heg__buge_draw" }
+    if #sourceMarks > 0 then table.insert(choices, "fengsui_heg__buge_mark") end
+    local choice = room:askToChoice(victim, {
       choices = choices,
       skill_name = self.name,
-      prompt = "#fengsui_heg__buge-choose",
+      prompt = "#fengsui_heg__buge-choice",
     })
-    local mark = picked:sub(4)
-    H.removeHegMark(room, source, mark, 1)
-    H.addHegMark(room, victim, mark)
+    if choice == "fengsui_heg__buge_mark" then
+      local markChoices = {}
+      for _, mark in ipairs(sourceMarks) do
+        table.insert(markChoices, "@!!" .. mark)
+      end
+      local picked = room:askToChoice(victim, {
+        choices = markChoices,
+        skill_name = self.name,
+        prompt = "#fengsui_heg__buge-choose",
+      })
+      H.addHegMark(room, victim, picked:sub(4))
+    else
+      room:drawCards(victim, math.max(1, #availableMarks(victim)), self.name)
+    end
   end,
 })
 
 Fk:loadTranslationTable {
-  ["#fengsui_heg__buge-invoke"] = "不隔：是否令受伤角色选择并获得伤害来源的一枚标记？",
+  ["#fengsui_heg__buge-invoke"] = "不隔：是否令受伤角色选择一项？",
+  ["#fengsui_heg__buge-choice"] = "不隔：请选择一项",
   ["#fengsui_heg__buge-choose"] = "不隔：选择一枚标记获得",
+  ["fengsui_heg__buge_draw"] = "摸X张牌（X为其拥有的标记种类且至少为1）",
+  ["fengsui_heg__buge_mark"] = "获得任意一枚伤害来源拥有的相同标记",
 }
 return buge
