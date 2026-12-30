@@ -9,7 +9,6 @@ local usedSkills = {
   ["fengsui_heg_ascend_skill"] = "fengsui_heg_ascend",
   ["fengsui_heg__descend_skill"] = "fengsui_heg__descend",
   ["fengsui_heg__fan_skill"] = "fengsui_heg__fan",
-  ["fengsui_heg__fan_peach_skill"] = "fengsui_heg__fan",
 }
 local function markForSkill(data)
   local skill = data and data.skill
