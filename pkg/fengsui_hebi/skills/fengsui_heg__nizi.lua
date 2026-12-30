@@ -5,8 +5,13 @@ local marks = {"yinyangfish", "vanguard", "companion", "wild", "fengsui_heg_asce
 nizi:addEffect(H.HegMarkChanged, {
   global = true,
   can_trigger = function(self, _, target, player, data)
-    return target and target ~= player and data and data.action == "use" and
-      player:hasSkill(self.name) and table.contains(marks, data.markName)
+    if not (target and target ~= player and data and data.action == "use" and
+      player:hasSkill(self.name) and table.contains(marks, data.markName)) then
+      return false
+    end
+    local mark = data.markName
+    return player:getMark("@!!" .. mark) > 0 or
+      player:getMark("fengsui_heg__nizi_got-" .. mark) == 0
   end,
   on_cost = function(self, _, _, player, data)
     return player.room:askToSkillInvoke(player, {
