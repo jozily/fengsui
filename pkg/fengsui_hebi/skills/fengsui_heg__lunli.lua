@@ -6,6 +6,9 @@ lunli:addEffect(fk.GeneralRevealed, {
   anim_type = "control",
   can_trigger = function(self, _, target, player, data)
     if target ~= player or not player:hasSkill(self.name) or not data then return false end
+    -- 仅当前回合角色武将牌均明置时触发。
+    local cur = player.room.current
+    if not cur or not cur:isAlive() or not H.allGeneralsRevealed(cur) then return false end
     -- 只响应沦离所在的那张武将牌由暗转明，另一张明置时不触发。
     local place = U.getSkillPlace(player, self.name)
     if place == nil then return false end
@@ -19,17 +22,13 @@ lunli:addEffect(fk.GeneralRevealed, {
     local room = player.room
     local cur = room.current
     if not cur or not cur:isAlive() then return end
-    if H.allGeneralsRevealed(cur) then
-      local place = room:askToChoice(cur, {
-        choices = { "fengsui_heg__lunli_main", "fengsui_heg__lunli_deputy" },
-        skill_name = self.name, prompt = "#fengsui_heg__lunli-place",
-      })
-      local hideDeputy = place == "fengsui_heg__lunli_deputy"
-      cur:hideGeneral(hideDeputy)
-      U.prohibitReveal(cur, hideDeputy, self.name, "turn")
-    else
-      room:damage { from = player, to = cur, damage = 1, skillName = self.name }
-    end
+    local place = room:askToChoice(cur, {
+      choices = { "fengsui_heg__lunli_main", "fengsui_heg__lunli_deputy" },
+      skill_name = self.name, prompt = "#fengsui_heg__lunli-place",
+    })
+    local hideDeputy = place == "fengsui_heg__lunli_deputy"
+    cur:hideGeneral(hideDeputy)
+    U.prohibitReveal(cur, hideDeputy, self.name, "turn")
   end,
 })
 
