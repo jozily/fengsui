@@ -49,7 +49,13 @@ tishi:addEffect(fk.HpChanged, {
   on_use = function(self, _, _, player)
     local room, n = player.room, player.hp
     room:setPlayerMark(player, "fengsui_heg__tishi-" .. n .. "-game", 1)
-    room:setPlayerMark(player, "@fengsui_heg__tishi", n)
+    local nums = {}
+    for i = 1, math.min(player.maxHp or 3, 4) do
+      if player:getMark("fengsui_heg__tishi-" .. i .. "-game") ~= 0 then
+        table.insert(nums, tostring(i))
+      end
+    end
+    room:setPlayerMark(player, "@fengsui_heg__tishi", table.concat(nums, " "))
     local mark = MARK_BY_LEN[n]
     if mark then H.addHegMark(room, player, mark) end
     checkReset(room, player)
