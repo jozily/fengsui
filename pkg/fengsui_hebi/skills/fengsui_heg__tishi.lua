@@ -6,7 +6,7 @@ local tishi = fk.CreateSkill {
 }
 
 local MARK_BY_LEN = {
-  [1] = "fengsui_heg_ascend",
+  [1] = "fengsui_heg__fan",
   [2] = "vanguard",
   [3] = "yinyangfish",
   [4] = "companion",
