@@ -21,7 +21,10 @@ local function markForSkill(data)
     if plain and usedSkills[plain] then return usedSkills[plain] end
   end
 end
-local zhuiji = fk.CreateSkill { name = "fengsui_heg__zhuiji" }
+local zhuiji = fk.CreateSkill {
+  name = "fengsui_heg__zhuiji",
+  tags = { Skill.Limited },
+}
 local ZNAME = "fengsui_heg__zhuiji"
 zhuiji:addEffect("active", {
   anim_type = "draw", card_num = 0, target_num = 0, card_filter = Util.FalseFunc, target_filter = Util.FalseFunc,
