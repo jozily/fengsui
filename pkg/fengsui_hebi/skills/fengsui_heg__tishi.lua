@@ -17,6 +17,7 @@ local function checkReset(room, player)
   for n = 1, max_n do
     if player:getMark("fengsui_heg__tishi-" .. n .. "-game") == 0 then return end
   end
+  player:clearSkillHistory("fengsui_heg__zhuiji", Player.HistoryGame)
   room:setPlayerMark(player, "fengsui_heg__zhuiji-disabled", 0)
   room:setPlayerMark(player, "fengsui_heg__zhuiji-damage", 0)
   room:setPlayerMark(player, "@fengsui_heg__zhuiji", 0)
@@ -48,6 +49,7 @@ tishi:addEffect(fk.HpChanged, {
   on_use = function(self, _, _, player)
     local room, n = player.room, player.hp
     room:setPlayerMark(player, "fengsui_heg__tishi-" .. n .. "-game", 1)
+    room:setPlayerMark(player, "@fengsui_heg__tishi", n)
     local mark = MARK_BY_LEN[n]
     if mark then H.addHegMark(room, player, mark) end
     checkReset(room, player)
