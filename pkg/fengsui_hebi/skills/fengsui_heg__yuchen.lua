@@ -4,6 +4,7 @@ local U = require "packages.fengsui.pkg.fengsui_hebi.util"
 local yuchen = fk.CreateSkill { name = "fengsui_heg__yuchen" }
 local bonus_mark = "fengsui_heg__yuchen_bonus"
 local reuse_mark = "fengsui_heg__yuchen_reuse-turn"
+local owner_key = "fengsui_yuchen_owner"
 
 -- 新版：同势力角色使用单体伤害牌指定他人后，弃一张同花色的牌令此牌伤害+1；
 -- 若此牌未造成伤害，原目标视为对技能拥有者使用此牌且伤害+1。
@@ -18,11 +19,16 @@ local function ownsYuchen(player)
   return player and U.getSkillPlace(player, yuchen.name) ~= nil
 end
 
--- 全局效果的 can_trigger 中 player 被引擎固定为用牌者/伤害来源，
--- 因此把毓尘拥有者的 id 记在牌标记里，后续按 id 反查。
-local function bonusOwner(room, card)
-  if not card then return nil end
-  local id = card:getMark(bonus_mark)
+-- 全局效果的 can_trigger 在座次遍历中会被每个玩家各调用一次，
+-- target 是该事件的伤害来源/用牌者，不一定是毓尘拥有者。
+-- 因此把拥有者 id 同时记在牌标记和本次使用数据的 extra_data 里，
+-- 后续按 id 反查拥有者，并限定只在事件 target 座位结算一次。
+local function bonusOwner(room, card, use)
+  local id = 0
+  if card then id = card:getMark(bonus_mark) or 0 end
+  if (not id or id == 0) and use and use.extra_data then
+    id = use.extra_data[owner_key] or 0
+  end
   if not id or id == 0 then return nil end
   local owner = room:getPlayerById(id)
   if not owner or not owner:isAlive() or not ownsYuchen(owner) then return nil end
@@ -55,6 +61,10 @@ yuchen:addEffect(fk.TargetSpecified, {
     local room = player.room
     room:throwCard(event:getCostData(self).cards, yuchen.name, player, player)
     room:setCardMark(data.card, bonus_mark, player.id)
+    if data.use then
+      data.use.extra_data = data.use.extra_data or {}
+      data.use.extra_data[owner_key] = player.id
+    end
   end,
 })
 
@@ -69,6 +79,7 @@ yuchen:addEffect(fk.DamageCaused, {
   no_indicate = true,
   is_delay_effect = true,
   can_trigger = function(self, event, target, player, data)
+    if not target or player ~= target then return false end
     if not player or not player.room or not data or not data.card then return false end
     if bonusOwner(player.room, data.card) then return true end
     -- 反打牌不带 bonus_mark，靠反打期间拥有者身上的 reuse_mark 补 +1。
@@ -91,8 +102,9 @@ yuchen:addEffect(fk.CardUseFinished, {
   no_indicate = true,
   is_delay_effect = true,
   can_trigger = function(self, event, target, player, data)
+    if not target or player ~= target then return false end
     if not player or not player.room or not data or not data.card then return false end
-    local owner = bonusOwner(player.room, data.card)
+    local owner = bonusOwner(player.room, data.card, data)
     return owner and owner:getMark(reuse_mark) == 0
   end,
   on_cost = function()
@@ -106,7 +118,7 @@ yuchen:addEffect(fk.CardUseFinished, {
     local function clearBonus()
       room:setCardMark(card, bonus_mark, 0)
     end
-    local owner = bonusOwner(room, card)
+    local owner = bonusOwner(room, card, data)
     if not owner then
       clearBonus()
       return
@@ -132,10 +144,10 @@ yuchen:addEffect(fk.CardUseFinished, {
     -- reuse_mark 兼作「伤害+1」凭据与递归保护：反打的牌在 TargetSpecified
     -- 阶段会被跳过，DamageCaused 阶段据此 +1；调用返回后即清除。
     -- 反打属静默结算：不挂技能名，牌的使用日志里不出现「毓尘」。
+    clearBonus()
     room:setPlayerMark(owner, reuse_mark, 1)
     room:useVirtualCard(cardName, nil, origin, owner, nil, true)
     room:setPlayerMark(owner, reuse_mark, 0)
-    clearBonus()
   end,
 })
 
