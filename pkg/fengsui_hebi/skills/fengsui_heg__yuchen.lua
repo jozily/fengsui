@@ -13,6 +13,22 @@ local function sameSuitCards(player, suit)
   end)
 end
 
+-- 技能已不在真实武将上（被换将/移除）时才返回假，不受明置/暗置影响。
+local function ownsYuchen(player)
+  return player and U.getSkillPlace(player, yuchen.name) ~= nil
+end
+
+-- 全局效果的 can_trigger 中 player 被引擎固定为用牌者/伤害来源，
+-- 因此把毓尘拥有者的 id 记在牌标记里，后续按 id 反查。
+local function bonusOwner(room, card)
+  if not card then return nil end
+  local id = card:getMark(bonus_mark)
+  if not id or id == 0 then return nil end
+  local owner = room:getPlayerById(id)
+  if not owner or not owner:isAlive() or not ownsYuchen(owner) then return nil end
+  return owner
+end
+
 yuchen:addEffect(fk.TargetSpecified, {
   anim_type = "offensive",
   can_trigger = function(self, event, target, player, data)
@@ -38,7 +54,7 @@ yuchen:addEffect(fk.TargetSpecified, {
   on_use = function(self, event, target, player, data)
     local room = player.room
     room:throwCard(event:getCostData(self).cards, yuchen.name, player, player)
-    data.card:setMark(bonus_mark, 1)
+    room:setCardMark(data.card, bonus_mark, player.id)
   end,
 })
 
@@ -47,24 +63,19 @@ yuchen:addEffect(fk.TargetSpecified, {
 -- mute 关配音与技能发动播报，no_indicate 关指示线，
 -- is_delay_effect 跳过 revealBySkillName（不明置武将），
 -- on_cost 直接返回 true 跳过引擎默认的「是否发动」询问框。
---
--- 暗置注意：这两段是「已经发动过毓尘」之后的延迟结算，此时武将牌可能已被
--- 压隘/相谶之类暗置。暗置时 hasSkill 返回假（技能转入 _fake_skills），若继续
--- 用 hasSkill 当门禁，后续伤害+1 与反打就会静默失效。因此这里改用「真实武将
--- 拥有此技能」判断：OWN_YUCHEN 通过 __heg_general/__heg_deputy 查真实武将，
--- 不受明置/暗置影响；技能已不在真实武将上（被换将/移除）时才返回假。
-local function ownsYuchen(player)
-  return U.getSkillPlace(player, yuchen.name) ~= nil
-end
-
 yuchen:addEffect(fk.DamageCaused, {
   global = true,
   mute = true,
   no_indicate = true,
   is_delay_effect = true,
   can_trigger = function(self, event, target, player, data)
-    return player:isAlive() and ownsYuchen(player) and data and data.card and
-      (data.card:getMark(bonus_mark) > 0 or player:getMark(reuse_mark) > 0)
+    if not player or not player.room or not data or not data.card then return false end
+    if bonusOwner(player.room, data.card) then return true end
+    -- 反打牌不带 bonus_mark，靠反打期间拥有者身上的 reuse_mark 补 +1。
+    for _, p in ipairs(player.room.alive_players) do
+      if p:getMark(reuse_mark) > 0 and ownsYuchen(p) then return true end
+    end
+    return false
   end,
   on_cost = function()
     return true
@@ -80,8 +91,9 @@ yuchen:addEffect(fk.CardUseFinished, {
   no_indicate = true,
   is_delay_effect = true,
   can_trigger = function(self, event, target, player, data)
-    return player:isAlive() and ownsYuchen(player) and data and data.card and
-      data.card:getMark(bonus_mark) > 0 and player:getMark(reuse_mark) == 0
+    if not player or not player.room or not data or not data.card then return false end
+    local owner = bonusOwner(player.room, data.card)
+    return owner and owner:getMark(reuse_mark) == 0
   end,
   on_cost = function()
     return true
@@ -94,6 +106,11 @@ yuchen:addEffect(fk.CardUseFinished, {
     local function clearBonus()
       room:setCardMark(card, bonus_mark, 0)
     end
+    local owner = bonusOwner(room, card)
+    if not owner then
+      clearBonus()
+      return
+    end
     local dealt = 0
     if data.damageDealt then
       for _, n in pairs(data.damageDealt) do dealt = dealt + (tonumber(n) or 0) end
@@ -103,7 +120,7 @@ yuchen:addEffect(fk.CardUseFinished, {
       return
     end
     local origin = data.tos and data.tos[1]
-    if not origin or not origin:isAlive() or not player:isAlive() then
+    if not origin or not origin:isAlive() or not owner:isAlive() then
       clearBonus()
       return
     end
@@ -112,12 +129,12 @@ yuchen:addEffect(fk.CardUseFinished, {
       clearBonus()
       return
     end
-    -- reuse_mark 同时兼作「伤害+1」标记与递归保护：反打的牌在 TargetSpecified
+    -- reuse_mark 兼作「伤害+1」凭据与递归保护：反打的牌在 TargetSpecified
     -- 阶段会被跳过，DamageCaused 阶段据此 +1；调用返回后即清除。
     -- 反打属静默结算：不挂技能名，牌的使用日志里不出现「毓尘」。
-    room:setPlayerMark(player, reuse_mark, 1)
-    room:useVirtualCard(cardName, nil, origin, player, nil, true)
-    room:setPlayerMark(player, reuse_mark, 0)
+    room:setPlayerMark(owner, reuse_mark, 1)
+    room:useVirtualCard(cardName, nil, origin, owner, nil, true)
+    room:setPlayerMark(owner, reuse_mark, 0)
     clearBonus()
   end,
 })
