@@ -1,11 +1,11 @@
 -- 石崇·击瑚 专用选牌子技能：手牌+装备区，按类别互斥（每类最多选一张）
--- 由 jihu.lua 通过 askToUseActiveSkill 调用，动态上下限通过 @@ 标记同步给客户端
+-- 由 jihu.lua 通过 askToUseActiveSkill 调用，动态上下限通过隐藏标记同步
 local jihuPick = fk.CreateSkill {
   name = "fengsui_heg__jihu_pick",
 }
 
-local pick_min = "@@fengsui_heg__jihu_pick_min"
-local pick_max = "@@fengsui_heg__jihu_pick_max"
+local pick_min = "fengsui_heg__jihu_pick_min"
+local pick_max = "fengsui_heg__jihu_pick_max"
 
 jihuPick:addEffect("active", {
   card_filter = function(self, player, to_select, selected)
