@@ -41,16 +41,16 @@ local function askDistinctCards(room, chooser, min_num, max_num, prompt, skill_n
   if cats < min_num or #cards < min_num then return nil end
   max_num = math.min(max_num or cats, cats, #cards)
   if max_num < min_num then return nil end
-  room:setPlayerMark(chooser, "@@fengsui_heg__jihu_pick_min", min_num)
-  room:setPlayerMark(chooser, "@@fengsui_heg__jihu_pick_max", max_num)
+  room:setPlayerMark(chooser, "fengsui_heg__jihu_pick_min", min_num)
+  room:setPlayerMark(chooser, "fengsui_heg__jihu_pick_max", max_num)
   local ok, ret = room:askToUseActiveSkill(chooser, {
     skill_name = "fengsui_heg__jihu_pick",
     prompt = prompt,
     cancelable = cancelable,
     extra_data = { skillName = skill_name },
   })
-  room:setPlayerMark(chooser, "@@fengsui_heg__jihu_pick_min", 0)
-  room:setPlayerMark(chooser, "@@fengsui_heg__jihu_pick_max", 0)
+  room:setPlayerMark(chooser, "fengsui_heg__jihu_pick_min", 0)
+  room:setPlayerMark(chooser, "fengsui_heg__jihu_pick_max", 0)
   if not ok or not ret or not ret.cards then return nil end
   local ids = ret.cards
   if #ids < min_num or not isDistinctCategory(ids) then return nil end
